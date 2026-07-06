@@ -1,0 +1,613 @@
+{% extends 'base.html' %}
+
+{% block title %}Laporan - SIMLAB{% endblock %}
+{% block page_title %}Laporan Peminjaman Alat{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Page Header ── */
+    .lap-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+    .lap-header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .lap-header-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #f59e0b;
+        flex-shrink: 0;
+    }
+    .lap-header-text h4 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 2px;
+    }
+    .lap-header-text p {
+        font-size: 0.84rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    /* ── Export Buttons ── */
+    .lap-export-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .lap-btn-export {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 22px;
+        border-radius: 12px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        cursor: pointer;
+    }
+    .lap-btn-export svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .lap-btn-pdf {
+        background: #fef2f2;
+        color: #dc2626;
+        border-color: #fecaca;
+    }
+    .lap-btn-pdf:hover {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: #fff;
+        border-color: transparent;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(239,68,68,0.3);
+    }
+    .lap-btn-excel {
+        background: #f0fdf4;
+        color: #15803d;
+        border-color: #bbf7d0;
+    }
+    .lap-btn-excel:hover {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+        border-color: transparent;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(16,185,129,0.3);
+    }
+
+    /* ── Quick Stats ── */
+    .lap-stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+    .lap-stat-mini {
+        background: #fff;
+        border-radius: 14px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 4px 16px rgba(0,0,0,0.02);
+        border: 1px solid rgba(241,245,249,0.8);
+        transition: all 0.3s ease;
+    }
+    .lap-stat-mini:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+    }
+    .lap-stat-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .lap-stat-dot.dot-total { background: #0d6efd; box-shadow: 0 0 8px rgba(13,110,253,0.3); }
+    .lap-stat-dot.dot-menunggu { background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.3); }
+    .lap-stat-dot.dot-aktif { background: #0d6efd; box-shadow: 0 0 8px rgba(13,110,253,0.3); }
+    .lap-stat-dot.dot-selesai { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.3); }
+    .lap-stat-info {
+        display: flex;
+        flex-direction: column;
+    }
+    .lap-stat-num {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1;
+        margin-bottom: 2px;
+    }
+    .lap-stat-lbl {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    /* ── Table Card ── */
+    .lap-card {
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 8px 30px rgba(0,0,0,0.04);
+        border: 1px solid rgba(241,245,249,0.8);
+        overflow: hidden;
+    }
+    .lap-card-header {
+        padding: 22px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #f1f5f9;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .lap-card-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+    .lap-card-title-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        color: #f59e0b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+    .lap-card-count {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #94a3b8;
+        background: #f8fafc;
+        padding: 6px 14px;
+        border-radius: 50px;
+        border: 1px solid #f1f5f9;
+    }
+    .lap-card-count strong {
+        color: #0f172a;
+    }
+    .lap-card-body {
+        padding: 0;
+    }
+
+    /* ── Table ── */
+    .lap-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .lap-table thead th {
+        background: #f8fafc;
+        border: none;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 14px 16px;
+        white-space: nowrap;
+    }
+    .lap-table tbody td {
+        font-size: 0.84rem;
+        color: #334155;
+        padding: 15px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+    .lap-table tbody tr {
+        transition: background 0.2s ease;
+    }
+    .lap-table tbody tr:hover {
+        background: #f8faff;
+    }
+    .lap-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .lap-table .td-center { text-align: center; }
+    .lap-table .td-left { text-align: left; }
+    .lap-table .td-name { font-weight: 600; color: #0f172a; }
+    .lap-table .td-sub { color: #94a3b8; font-size: 0.8rem; }
+    .lap-table .td-nim {
+        font-family: 'Plus Jakarta Sans', monospace;
+        font-size: 0.82rem;
+        color: #64748b;
+        background: #f8fafc;
+        padding: 4px 10px;
+        border-radius: 6px;
+        display: inline-block;
+    }
+    .lap-table .td-denda-danger {
+        color: #ef4444;
+        font-weight: 700;
+    }
+    .lap-table .td-denda-zero {
+        color: #cbd5e1;
+    }
+    .lap-table .td-tgl {
+        color: #64748b;
+        font-size: 0.82rem;
+        white-space: nowrap;
+    }
+
+    /* Jumlah badge */
+    .lap-jml-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 28px;
+        padding: 0 8px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    /* ── Badges ── */
+    .lap-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 14px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.1px;
+        white-space: nowrap;
+    }
+    .lap-badge::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .lap-badge-menunggu {
+        background: #fffbeb;
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+    .lap-badge-menunggu::before { background: #f59e0b; }
+    .lap-badge-disetujui {
+        background: #eff6ff;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+    .lap-badge-disetujui::before { background: #0d6efd; }
+    .lap-badge-ditolak {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+    .lap-badge-ditolak::before { background: #ef4444; }
+    .lap-badge-dikembalikan {
+        background: #f0fdf4;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+    .lap-badge-dikembalikan::before { background: #10b981; }
+
+    /* ── Empty State ── */
+    .lap-empty {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    .lap-empty-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 22px;
+        background: #f8fafc;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        color: #cbd5e1;
+        margin-bottom: 18px;
+    }
+    .lap-empty h6 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+    .lap-empty p {
+        font-size: 0.82rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    /* ── Animations ── */
+    @keyframes lapFadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .lap-anim { animation: lapFadeUp 0.5s ease forwards; }
+    .lap-d1 { animation-delay: .05s; opacity: 0; }
+    .lap-d2 { animation-delay: .12s; opacity: 0; }
+    .lap-d3 { animation-delay: .2s; opacity: 0; }
+    .lap-d4 { animation-delay: .28s; opacity: 0; }
+
+    /* Row stagger */
+    .lap-table tbody tr {
+        opacity: 0;
+        animation: lapFadeUp 0.35s ease forwards;
+    }
+    .lap-table tbody tr:nth-child(1) { animation-delay: .3s; }
+    .lap-table tbody tr:nth-child(2) { animation-delay: .33s; }
+    .lap-table tbody tr:nth-child(3) { animation-delay: .36s; }
+    .lap-table tbody tr:nth-child(4) { animation-delay: .39s; }
+    .lap-table tbody tr:nth-child(5) { animation-delay: .42s; }
+    .lap-table tbody tr:nth-child(6) { animation-delay: .45s; }
+    .lap-table tbody tr:nth-child(7) { animation-delay: .48s; }
+    .lap-table tbody tr:nth-child(8) { animation-delay: .51s; }
+    .lap-table tbody tr:nth-child(9) { animation-delay: .54s; }
+    .lap-table tbody tr:nth-child(10) { animation-delay: .57s; }
+    .lap-table tbody tr:nth-child(n+11) { animation-delay: .6s; }
+
+    /* ── Responsive ── */
+    @media (max-width: 991px) {
+        .lap-stats-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @media (max-width: 767px) {
+        .lap-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .lap-export-group {
+            width: 100%;
+        }
+        .lap-btn-export {
+            flex: 1;
+            justify-content: center;
+        }
+        .lap-stats-row {
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .lap-stat-mini {
+            padding: 12px 14px;
+        }
+        .lap-stat-num { font-size: 1rem; }
+        .lap-card-header {
+            padding: 16px 20px;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .lap-table thead th,
+        .lap-table tbody td {
+            padding: 10px 10px;
+            font-size: 0.78rem;
+        }
+        /* Hide less important columns on small screens */
+        .lap-hide-sm { display: none; }
+    }
+    @media (max-width: 480px) {
+        .lap-stats-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="lap-header lap-anim lap-d1">
+    <div class="lap-header-left">
+        <div class="lap-header-icon">
+            <i class="fas fa-folder-open"></i>
+        </div>
+        <div class="lap-header-text">
+            <h4>Laporan Peminjaman Alat</h4>
+            <p>Riwayat seluruh transaksi peminjaman laboratorium</p>
+        </div>
+    </div>
+    <div class="lap-export-group">
+        <a href="/cetak_laporan" class="lap-btn-export lap-btn-pdf">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Cetak PDF
+        </a>
+        <a href="/cetak_excel" class="lap-btn-export lap-btn-excel">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            Cetak Excel
+        </a>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="lap-stats-row lap-anim lap-d2" id="lapStats">
+    <div class="lap-stat-mini">
+        <div class="lap-stat-dot dot-total"></div>
+        <div class="lap-stat-info">
+            <span class="lap-stat-num" id="statTotal">0</span>
+            <span class="lap-stat-lbl">Total Transaksi</span>
+        </div>
+    </div>
+    <div class="lap-stat-mini">
+        <div class="lap-stat-dot dot-menunggu"></div>
+        <div class="lap-stat-info">
+            <span class="lap-stat-num" id="statMenunggu">0</span>
+            <span class="lap-stat-lbl">Menunggu</span>
+        </div>
+    </div>
+    <div class="lap-stat-mini">
+        <div class="lap-stat-dot dot-aktif"></div>
+        <div class="lap-stat-info">
+            <span class="lap-stat-num" id="statAktif">0</span>
+            <span class="lap-stat-lbl">Sedang Dipinjam</span>
+        </div>
+    </div>
+    <div class="lap-stat-mini">
+        <div class="lap-stat-dot dot-selesai"></div>
+        <div class="lap-stat-info">
+            <span class="lap-stat-num" id="statSelesai">0</span>
+            <span class="lap-stat-lbl">Selesai</span>
+        </div>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="lap-card lap-anim lap-d3">
+    <div class="lap-card-header">
+        <h5 class="lap-card-title">
+            <span class="lap-card-title-icon"><i class="fas fa-clock-rotate-left"></i></span>
+            Data Riwayat Peminjaman
+        </h5>
+        <span class="lap-card-count">
+            Menampilkan <strong id="rowCount">{{ laporan|length }}</strong> data
+        </span>
+    </div>
+    <div class="lap-card-body">
+        <div class="table-responsive">
+            <table class="lap-table">
+                <thead>
+                    <tr>
+                        <th class="td-center" width="5%">No</th>
+                        <th class="td-left">Peminjam</th>
+                        <th class="td-center lap-hide-sm">NIM</th>
+                        <th class="td-left">Nama Alat</th>
+                        <th class="td-center" width="5%">Jml</th>
+                        <th class="td-center lap-hide-sm">Tgl Pinjam</th>
+                        <th class="td-center">Tgl Kembali</th>
+                        <th class="td-center">Status</th>
+                        <th class="td-center">Denda</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in laporan %}
+                    <tr>
+                        <td class="td-center">
+                            <span style="color:#94a3b8; font-weight:600;">{{ loop.index }}</span>
+                        </td>
+                        <td class="td-left">
+                            <div class="td-name">{{ l[0] }}</div>
+                        </td>
+                        <td class="td-center lap-hide-sm">
+                            <span class="td-nim">{{ l[1] }}</span>
+                        </td>
+                        <td class="td-left td-name">{{ l[2] }}</td>
+                        <td class="td-center">
+                            <span class="lap-jml-badge">{{ l[3] }}</span>
+                        </td>
+                        <td class="td-center lap-hide-sm">
+                            <span class="td-tgl">{{ l[4] }}</span>
+                        </td>
+                        <td class="td-center">
+                            <span class="td-tgl">{{ l[5] if l[5] else '—' }}</span>
+                        </td>
+                        <td class="td-center">
+                            {% if l[6] == 'Menunggu' %}
+                            <span class="lap-badge lap-badge-menunggu">{{ l[6] }}</span>
+                            {% elif l[6] == 'Disetujui' %}
+                            <span class="lap-badge lap-badge-disetujui">{{ l[6] }}</span>
+                            {% elif l[6] == 'Ditolak' %}
+                            <span class="lap-badge lap-badge-ditolak">{{ l[6] }}</span>
+                            {% else %}
+                            <span class="lap-badge lap-badge-dikembalikan">{{ l[6] }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="td-center {% if l[7] and l[7] > 0 %}td-denda-danger{% else %}td-denda-zero{% endif %}">
+                            {{ 'Rp {:,.0f}'.format(l[7]) if l[7] else 'Rp 0' }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr style="animation-delay: 0s;">
+                        <td colspan="9">
+                            <div class="lap-empty">
+                                <div class="lap-empty-icon">
+                                    <i class="fas fa-folder-open"></i>
+                                </div>
+                                <h6>Belum ada data laporan</h6>
+                                <p>Transaksi peminjaman akan tampil di sini</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ── Calculate & Animate Stats ──
+    (function() {
+        var rows = document.querySelectorAll('.lap-table tbody tr');
+        var total = 0, menunggu = 0, aktif = 0, selesai = 0;
+
+        rows.forEach(function(row) {
+            var cells = row.querySelectorAll('td');
+            if (cells.length < 9) return; // skip empty row
+
+            total++;
+            var statusText = cells[7] ? cells[7].textContent.trim() : '';
+
+            if (statusText === 'Menunggu') menunggu++;
+            else if (statusText === 'Disetujui') aktif++;
+            else if (statusText === 'Dikembalikan' || statusText === 'Ditolak') selesai++;
+        });
+
+        // Animate counter
+        function animateCounter(el, target) {
+            if (target === 0) { el.textContent = '0'; return; }
+            var start = 0;
+            var duration = 600;
+            var startTime = null;
+            function step(ts) {
+                if (!startTime) startTime = ts;
+                var progress = Math.min((ts - startTime) / duration, 1);
+                var ease = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.floor(ease * target);
+                if (progress < 1) requestAnimationFrame(step);
+                else el.textContent = target;
+            }
+            requestAnimationFrame(step);
+        }
+
+        // Delay to sync with page animation
+        setTimeout(function() {
+            animateCounter(document.getElementById('statTotal'), total);
+            animateCounter(document.getElementById('statMenunggu'), menunggu);
+            animateCounter(document.getElementById('statAktif'), aktif);
+            animateCounter(document.getElementById('statSelesai'), selesai);
+        }, 400);
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun - SIMILAB</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f0f4ff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* ── Navbar ── */
+        .reg-navbar {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            padding: 14px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        .reg-logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #0d6efd !important;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+        }
+        .reg-logo span {
+            color: #1e293b;
+        }
+        .reg-nav-link {
+            color: #64748b;
+            font-size: 0.88rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 0.25s ease;
+        }
+        .reg-nav-link:hover {
+            color: #0d6efd;
+        }
+
+        /* ── Main Wrapper ── */
+        .reg-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 20px 40px;
+            position: relative;
+        }
+        .reg-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(13,110,253,0.07) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .reg-wrapper::after {
+            content: '';
+            position: absolute;
+            bottom: -150px;
+            left: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* ── Back Link ── */
+        .reg-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #64748b;
+            font-size: 0.84rem;
+            font-weight: 500;
+            text-decoration: none;
+            margin-bottom: 24px;
+            transition: all 0.25s ease;
+            position: relative;
+            z-index: 1;
+        }
+        .reg-back:hover {
+            color: #0d6efd;
+        }
+        .reg-back svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform 0.25s ease;
+        }
+        .reg-back:hover svg {
+            transform: translateX(-3px);
+        }
+
+        /* ── Card ── */
+        .reg-container {
+            width: 100%;
+            max-width: 460px;
+            position: relative;
+            z-index: 1;
+        }
+        .reg-card {
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 4px 40px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+            border: 1px solid rgba(241,245,249,0.8);
+            overflow: hidden;
+        }
+
+        /* ── Card Header / Banner ── */
+        .reg-card-banner {
+            background: linear-gradient(135deg, #0d6efd 0%, #2563eb 50%, #1d4ed8 100%);
+            padding: 32px 36px 28px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .reg-card-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -15%;
+            width: 260px;
+            height: 260px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .reg-card-banner::after {
+            content: '';
+            position: absolute;
+            bottom: -40%;
+            left: -10%;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .reg-banner-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            position: relative;
+            z-index: 1;
+        }
+        .reg-banner-icon svg {
+            width: 28px;
+            height: 28px;
+            stroke: #fff;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .reg-banner-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+        }
+        .reg-banner-sub {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.75);
+            margin: 0;
+            position: relative;
+            z-index: 1;
+            line-height: 1.5;
+        }
+
+        /* ── Card Body ── */
+        .reg-card-body {
+            padding: 32px 36px 36px;
+        }
+
+        /* ── Alert / Flash Messages ── */
+        .reg-alert {
+            border: none;
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.5;
+            animation: regSlideDown 0.4s ease;
+        }
+        @keyframes regSlideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reg-alert-danger {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        .reg-alert-success {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .reg-alert-warning {
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+        .reg-alert-info {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+        .reg-alert-icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            margin-top: 1px;
+        }
+        .reg-alert .btn-close {
+            margin-left: auto;
+            padding: 0;
+            opacity: 0.5;
+        }
+        .reg-alert .btn-close:hover {
+            opacity: 0.8;
+        }
+
+        /* ── Form ── */
+        .reg-form-group {
+            margin-bottom: 20px;
+        }
+        .reg-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+            display: block;
+            letter-spacing: 0.1px;
+        }
+        .reg-label .label-accent {
+            color: #0d6efd;
+        }
+        .reg-label .label-required {
+            color: #ef4444;
+            font-size: 0.7rem;
+            margin-left: 2px;
+        }
+        .reg-input-wrap {
+            position: relative;
+        }
+        .reg-input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            stroke: #94a3b8;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+            transition: stroke 0.25s ease;
+            z-index: 2;
+        }
+        .reg-input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #0f172a;
+            background-color: #f8fafc;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .reg-input::placeholder {
+            color: #b0bec5;
+            font-weight: 400;
+        }
+        .reg-input:focus {
+            border-color: #0d6efd;
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(13,110,253,0.1);
+        }
+        .reg-input-wrap:focus-within .reg-input-icon {
+            stroke: #0d6efd;
+        }
+
+        /* Password toggle */
+        .reg-toggle-pw {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            padding: 4px;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: color 0.25s ease;
+            z-index: 2;
+        }
+        .reg-toggle-pw:hover {
+            color: #64748b;
+        }
+        .reg-toggle-pw svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Hint text */
+        .reg-hint {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 7px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .reg-hint svg {
+            width: 14px;
+            height: 14px;
+            stroke: #94a3b8;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        /* ── Button ── */
+        .reg-btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #0d6efd 0%, #2563eb 100%);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(13,110,253,0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.2px;
+            margin-top: 8px;
+        }
+        .reg-btn-submit:hover {
+            background: linear-gradient(135deg, #0b5ed7 0%, #1d4ed8 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(13,110,253,0.45);
+        }
+        .reg-btn-submit:active {
+            transform: translateY(0);
+        }
+        .reg-btn-submit svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform 0.3s ease;
+        }
+        .reg-btn-submit:hover svg {
+            transform: translateX(3px);
+        }
+
+        /* ── Divider ── */
+        .reg-divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 26px 0;
+        }
+        .reg-divider::before,
+        .reg-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+        .reg-divider span {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ── Footer Link ── */
+        .reg-footer {
+            text-align: center;
+            font-size: 0.88rem;
+            color: #64748b;
+        }
+        .reg-footer a {
+            color: #0d6efd;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+        .reg-footer a:hover {
+            color: #0b5ed7;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* ── Password Strength ── */
+        .reg-pw-strength {
+            margin-top: 10px;
+            display: none;
+        }
+        .reg-pw-strength.visible {
+            display: block;
+        }
+        .reg-pw-bar-track {
+            height: 4px;
+            background: #f1f5f9;
+            border-radius: 50px;
+            overflow: hidden;
+        }
+        .reg-pw-bar-fill {
+            height: 100%;
+            border-radius: 50px;
+            width: 0%;
+            transition: all 0.4s ease;
+        }
+        .reg-pw-bar-fill.weak { width: 33%; background: #ef4444; }
+        .reg-pw-bar-fill.medium { width: 66%; background: #f59e0b; }
+        .reg-pw-bar-fill.strong { width: 100%; background: #10b981; }
+        .reg-pw-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            margin-top: 6px;
+            transition: color 0.3s ease;
+        }
+        .reg-pw-label.weak { color: #ef4444; }
+        .reg-pw-label.medium { color: #f59e0b; }
+        .reg-pw-label.strong { color: #10b981; }
+
+        /* ── Footer ── */
+        .reg-page-footer {
+            background: #fff;
+            border-top: 1px solid #f1f5f9;
+            padding: 20px 0;
+            text-align: center;
+        }
+        .reg-page-footer p {
+            color: #94a3b8;
+            font-size: 0.82rem;
+            margin: 0;
+        }
+
+        /* ── Animations ── */
+        @keyframes regFadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reg-anim { animation: regFadeUp 0.5s ease forwards; }
+        .reg-d1 { animation-delay: .05s; opacity: 0; }
+        .reg-d2 { animation-delay: .12s; opacity: 0; }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 576px) {
+            .reg-card-banner { padding: 26px 24px 22px; }
+            .reg-card-body { padding: 24px 24px 28px; }
+            .reg-banner-title { font-size: 1.15rem; }
+            .reg-input { padding: 12px 14px 12px 44px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="reg-navbar">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between">
+                <a class="reg-logo" href="/">SIMI<span>LAB</span></a>
+                <a href="/login" class="reg-nav-link">Sudah punya akun? <strong>Login</strong></a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <div class="reg-wrapper">
+        <div class="reg-container">
+
+            <a href="/" class="reg-back reg-anim reg-d1">
+                <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Kembali ke Beranda
+            </a>
+
+            <div class="reg-card reg-anim reg-d2">
+
+                <!-- Banner -->
+                <div class="reg-card-banner">
+                    <div class="reg-banner-icon">
+                        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    </div>
+                    <h2 class="reg-banner-title">Buat Akun Baru</h2>
+                    <p class="reg-banner-sub">Daftar untuk mulai menggunakan SIMILAB</p>
+                </div>
+
+                <!-- Body -->
+                <div class="reg-card-body">
+
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                      {% if messages %}
+                        {% for category, message in messages %}
+                          <div class="reg-alert reg-alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {% if category == 'danger' %}
+                            <svg class="reg-alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                            {% elif category == 'success' %}
+                            <svg class="reg-alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            {% elif category == 'warning' %}
+                            <svg class="reg-alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            {% else %}
+                            <svg class="reg-alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                            {% endif %}
+                            <span>{{ message }}</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                          </div>
+                        {% endfor %}
+                      {% endif %}
+                    {% endwith %}
+
+                    <!-- Form -->
+                    <form method="POST" id="regForm" novalidate>
+
+                        <!-- Nama Lengkap -->
+                        <div class="reg-form-group">
+                            <label class="reg-label">
+                                Nama Lengkap
+                                <span class="label-required">*</span>
+                            </label>
+                            <div class="reg-input-wrap">
+                                <svg class="reg-input-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <input type="text" name="nama" class="reg-input" placeholder="Masukkan nama lengkap" required>
+                            </div>
+                        </div>
+
+                        <!-- NIM -->
+                        <div class="reg-form-group">
+                            <label class="reg-label">
+                                NIM
+                                <span class="label-required">*</span>
+                            </label>
+                            <div class="reg-input-wrap">
+                                <svg class="reg-input-icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 2v4M16 2v4M2 10h20"/></svg>
+                                <input type="text" name="nim" class="reg-input" placeholder="Masukkan NIM" required>
+                            </div>
+                        </div>
+
+                        <!-- Username -->
+                        <div class="reg-form-group">
+                            <label class="reg-label">
+                                <span class="label-accent">Username</span> untuk Login
+                                <span class="label-required">*</span>
+                            </label>
+                            <div class="reg-input-wrap">
+                                <svg class="reg-input-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <input type="text" name="username" class="reg-input" placeholder="Contoh: budi, rina123" required id="regUsername">
+                            </div>
+                            <div class="reg-hint">
+                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                                Ini akan menjadi username kamu saat login
+                            </div>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="reg-form-group">
+                            <label class="reg-label">
+                                Password
+                                <span class="label-required">*</span>
+                            </label>
+                            <div class="reg-input-wrap">
+                                <svg class="reg-input-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <input type="password" name="password" class="reg-input" placeholder="Masukkan password" required id="regPassword" style="padding-right: 50px;">
+                                <button type="button" class="reg-toggle-pw" onclick="togglePw()" aria-label="Tampilkan password">
+                                    <svg id="eyeIcon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                            <!-- Password Strength -->
+                            <div class="reg-pw-strength" id="pwStrength">
+                                <div class="reg-pw-bar-track">
+                                    <div class="reg-pw-bar-fill" id="pwBarFill"></div>
+                                </div>
+                                <div class="reg-pw-label" id="pwLabel"></div>
+                            </div>
+                        </div>
+
+                        <!-- Submit -->
+                        <button type="submit" class="reg-btn-submit" id="btnSubmit">
+                            <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                            <span id="btnText">Daftar Sekarang</span>
+                            <svg id="btnSpinner" viewBox="0 0 24 24" style="display:none; width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2.5; animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                        </button>
+                    </form>
+
+                    <div class="reg-divider">
+                        <span>atau</span>
+                    </div>
+
+                    <p class="reg-footer">
+                        Sudah punya akun? <a href="/login">Login di sini</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="reg-page-footer">
+        <div class="container">
+            <p>&copy; 2026 SIMILAB — Sistem Informasi Peminjaman Alat Praktikum Laboratorium Manajemen Informatika</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ── Toggle Password ──
+        function togglePw() {
+            var pw = document.getElementById('regPassword');
+            var icon = document.getElementById('eyeIcon');
+            if (pw.type === 'password') {
+                pw.type = 'text';
+                icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+            } else {
+                pw.type = 'password';
+                icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+            }
+        }
+
+        // ── Password Strength ──
+        var pwInput = document.getElementById('regPassword');
+        var pwStrength = document.getElementById('pwStrength');
+        var pwBarFill = document.getElementById('pwBarFill');
+        var pwLabel = document.getElementById('pwLabel');
+
+        pwInput.addEventListener('input', function() {
+            var val = this.value;
+            if (val.length === 0) {
+                pwStrength.classList.remove('visible');
+                return;
+            }
+            pwStrength.classList.add('visible');
+
+            var score = 0;
+            if (val.length >= 4) score++;
+            if (val.length >= 8) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+
+            pwBarFill.className = 'reg-pw-bar-fill';
+            pwLabel.className = 'reg-pw-label';
+
+            if (score <= 2) {
+                pwBarFill.classList.add('weak');
+                pwLabel.classList.add('weak');
+                pwLabel.textContent = 'Lemah — tambahkan huruf besar & angka';
+            } else if (score <= 3) {
+                pwBarFill.classList.add('medium');
+                pwLabel.classList.add('medium');
+                pwLabel.textContent = 'Sedang — gunakan kombinasi lebih variatif';
+            } else {
+                pwBarFill.classList.add('strong');
+                pwLabel.classList.add('strong');
+                pwLabel.textContent = 'Kuat — password aman';
+            }
+        });
+
+        // ── Loading State on Submit ──
+        var form = document.getElementById('regForm');
+        form.addEventListener('submit', function(e) {
+            var nama = document.querySelector('[name="nama"]').value.trim();
+            var nim = document.querySelector('[name="nim"]').value.trim();
+            var username = document.getElementById('regUsername').value.trim();
+            var password = document.getElementById('regPassword').value.trim();
+
+            if (!nama || !nim || !username || !password) {
+                e.preventDefault();
+                return;
+            }
+
+            var btn = document.getElementById('btnSubmit');
+            var text = document.getElementById('btnText');
+            var arrow = document.querySelector('#btnSubmit svg:first-child');
+            var spinner = document.getElementById('btnSpinner');
+
+            btn.disabled = true;
+            btn.style.opacity = '0.8';
+            text.textContent = 'Mendaftar...';
+            arrow.style.display = 'none';
+            spinner.style.display = 'inline-block';
+        });
+
+        // ── Focus label highlight ──
+        document.querySelectorAll('.reg-input').forEach(function(input) {
+            input.addEventListener('focus', function() {
+                var group = this.closest('.reg-form-group');
+                var label = group.querySelector('.reg-label');
+                if (label) label.style.color = '#0d6efd';
+            });
+            input.addEventListener('blur', function() {
+                var group = this.closest('.reg-form-group');
+                var label = group.querySelector('.reg-label');
+                if (label) {
+                    var accent = label.querySelector('.label-accent');
+                    label.style.color = accent ? '' : '#334155';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

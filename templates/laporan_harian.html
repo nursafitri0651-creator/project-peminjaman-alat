@@ -1,0 +1,680 @@
+{% extends 'base.html' %}
+
+{% block title %}Laporan Harian - SIMLAB{% endblock %}
+{% block page_title %}Laporan Harian{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Page Header ── */
+    .lh-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+    .lh-header-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #eef4ff, #dbeafe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #0d6efd;
+        flex-shrink: 0;
+    }
+    .lh-header-text h4 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 2px;
+    }
+    .lh-header-text p {
+        font-size: 0.84rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    /* ── Filter Card ── */
+    .lh-filter-card {
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 8px 30px rgba(0,0,0,0.04);
+        border: 1px solid rgba(241,245,249,0.8);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+    .lh-filter-banner {
+        background: linear-gradient(135deg, #0d6efd 0%, #2563eb 50%, #1d4ed8 100%);
+        padding: 20px 28px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+    .lh-filter-banner::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -8%;
+        width: 240px;
+        height: 240px;
+        background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    .lh-filter-banner i {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: #fff;
+        position: relative;
+        z-index: 1;
+    }
+    .lh-filter-banner h5 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+    .lh-filter-body {
+        padding: 24px 28px;
+    }
+    .lh-filter-row {
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+        flex-wrap: wrap;
+    }
+    .lh-filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+    .lh-filter-group.grow { flex: 1; min-width: 200px; }
+    .lh-filter-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 7px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .lh-filter-label svg {
+        width: 14px; height: 14px; stroke: #64748b; fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .lh-date-input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.88rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+        outline: none;
+        transition: all 0.25s ease;
+    }
+    .lh-date-input:focus {
+        border-color: #0d6efd;
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(13,110,253,0.1);
+    }
+    .lh-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 12px 22px;
+        border-radius: 12px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+        text-decoration: none;
+        height: 47px;
+    }
+    .lh-btn svg {
+        width: 16px; height: 16px; stroke: currentColor; fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .lh-btn-search {
+        background: linear-gradient(135deg, #0d6efd, #2563eb);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(13,110,253,0.3);
+    }
+    .lh-btn-search:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(13,110,253,0.4);
+        color: #fff;
+    }
+    .lh-btn-pdf {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 2px solid #fecaca;
+    }
+    .lh-btn-pdf:hover {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: #fff;
+        border-color: transparent;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(239,68,68,0.3);
+    }
+    .lh-btn-excel {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 2px solid #bbf7d0;
+    }
+    .lh-btn-excel:hover {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+        border-color: transparent;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(16,185,129,0.3);
+    }
+
+    /* ── Stat Cards ── */
+    .lh-stat-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 22px 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 6px 24px rgba(0,0,0,0.03);
+        transition: all 0.35s cubic-bezier(.175,.885,.32,1.275);
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        border: 1px solid rgba(241,245,249,0.8);
+        height: 100%;
+    }
+    .lh-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 36px rgba(0,0,0,0.08);
+    }
+    .lh-stat-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #fff;
+        flex-shrink: 0;
+    }
+    .lh-stat-bg {
+        position: absolute;
+        right: -4px;
+        bottom: -6px;
+        font-size: 76px;
+        opacity: 0.035;
+        pointer-events: none;
+    }
+    .lh-stat-value {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.3;
+    }
+    .lh-stat-value small {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #64748b;
+    }
+    .lh-stat-label {
+        font-size: 0.75rem;
+        color: #94a3b8;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+    }
+    .lh-stat-blue { border-left: 4px solid #0d6efd; }
+    .lh-stat-blue .lh-stat-icon { background: linear-gradient(135deg, #0d6efd, #2563eb); }
+    .lh-stat-green { border-left: 4px solid #10b981; }
+    .lh-stat-green .lh-stat-icon { background: linear-gradient(135deg, #10b981, #059669); }
+    .lh-stat-amber { border-left: 4px solid #f59e0b; }
+    .lh-stat-amber .lh-stat-icon { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+    /* ── Table Card ── */
+    .lh-card {
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 8px 30px rgba(0,0,0,0.04);
+        border: 1px solid rgba(241,245,249,0.8);
+        overflow: hidden;
+    }
+    .lh-card-header {
+        padding: 22px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #f1f5f9;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .lh-card-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+    .lh-card-title-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #eef4ff, #dbeafe);
+        color: #0d6efd;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+    .lh-card-date {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #0d6efd;
+        background: #eef4ff;
+        padding: 6px 14px;
+        border-radius: 50px;
+        border: 1px solid #dbeafe;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .lh-card-date svg {
+        width: 14px; height: 14px; stroke: currentColor; fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .lh-card-body { padding: 0; }
+
+    /* ── Table ── */
+    .lh-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .lh-table thead th {
+        background: #f8fafc;
+        border: none;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 14px 16px;
+        white-space: nowrap;
+    }
+    .lh-table tbody td {
+        font-size: 0.84rem;
+        color: #334155;
+        padding: 15px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+    .lh-table tbody tr { transition: background 0.2s ease; }
+    .lh-table tbody tr:hover { background: #f8faff; }
+    .lh-table tbody tr:last-child td { border-bottom: none; }
+    .lh-table .td-center { text-align: center; }
+    .lh-table .td-left { text-align: left; }
+    .lh-table .td-name { font-weight: 600; color: #0f172a; }
+    .lh-table .td-nim {
+        font-size: 0.8rem;
+        color: #64748b;
+        background: #f8fafc;
+        padding: 3px 10px;
+        border-radius: 6px;
+        display: inline-block;
+        font-family: 'Plus Jakarta Sans', monospace;
+    }
+    .lh-table .td-sub {
+        display: block;
+        font-size: 0.74rem;
+        color: #94a3b8;
+        margin-top: 3px;
+    }
+    .lh-table .td-jml {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 28px;
+        padding: 0 8px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+    .lh-table .td-denda-danger {
+        color: #ef4444;
+        font-weight: 700;
+    }
+    .lh-table .td-denda-ok {
+        color: #10b981;
+        font-weight: 600;
+        font-size: 0.82rem;
+    }
+
+    /* ── Badges ── */
+    .lh-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 14px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.1px;
+        white-space: nowrap;
+    }
+    .lh-badge::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .lh-badge-disetujui {
+        background: #f0fdf4;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+    .lh-badge-disetujui::before { background: #10b981; }
+    .lh-badge-dipinjam {
+        background: #eff6ff;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+    .lh-badge-dipinjam::before { background: #0d6efd; }
+    .lh-badge-dikembalikan {
+        background: #ecfeff;
+        color: #155e75;
+        border: 1px solid #a5f3fc;
+    }
+    .lh-badge-dikembalikan::before { background: #06b6d4; }
+    .lh-badge-ditolak {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+    .lh-badge-ditolak::before { background: #ef4444; }
+    .lh-badge-menunggu {
+        background: #fffbeb;
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+    .lh-badge-menunggu::before { background: #f59e0b; }
+
+    /* ── Empty State ── */
+    .lh-empty {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    .lh-empty-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 22px;
+        background: #f8fafc;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        color: #cbd5e1;
+        margin-bottom: 18px;
+    }
+    .lh-empty h6 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+    .lh-empty p {
+        font-size: 0.82rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    /* ── Animations ── */
+    @keyframes lhFadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .lh-anim { animation: lhFadeUp 0.5s ease forwards; }
+    .lh-d1 { animation-delay: .05s; opacity: 0; }
+    .lh-d2 { animation-delay: .12s; opacity: 0; }
+    .lh-d3 { animation-delay: .2s; opacity: 0; }
+    .lh-d4 { animation-delay: .28s; opacity: 0; }
+
+    /* Row stagger */
+    .lh-table tbody tr {
+        opacity: 0;
+        animation: lhFadeUp 0.35s ease forwards;
+    }
+    .lh-table tbody tr:nth-child(1) { animation-delay: .35s; }
+    .lh-table tbody tr:nth-child(2) { animation-delay: .38s; }
+    .lh-table tbody tr:nth-child(3) { animation-delay: .41s; }
+    .lh-table tbody tr:nth-child(4) { animation-delay: .44s; }
+    .lh-table tbody tr:nth-child(5) { animation-delay: .47s; }
+    .lh-table tbody tr:nth-child(6) { animation-delay: .5s; }
+    .lh-table tbody tr:nth-child(7) { animation-delay: .53s; }
+    .lh-table tbody tr:nth-child(8) { animation-delay: .56s; }
+    .lh-table tbody tr:nth-child(9) { animation-delay: .59s; }
+    .lh-table tbody tr:nth-child(10) { animation-delay: .62s; }
+    .lh-table tbody tr:nth-child(n+11) { animation-delay: .65s; }
+
+    /* ── Responsive ── */
+    @media (max-width: 991px) {
+        .lh-filter-row { flex-direction: column; }
+        .lh-filter-group.grow { min-width: 100%; }
+        .lh-btn { width: 100%; }
+    }
+    @media (max-width: 767px) {
+        .lh-filter-body { padding: 20px; }
+        .lh-card-header { padding: 16px 20px; flex-direction: column; align-items: flex-start; }
+        .lh-table thead th,
+        .lh-table tbody td { padding: 10px 10px; font-size: 0.78rem; }
+        .lh-stat-bg { display: none; }
+        .lh-hide-sm { display: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="lh-header lh-anim lh-d1">
+    <div class="lh-header-icon">
+        <i class="fas fa-calendar-day"></i>
+    </div>
+    <div class="lh-header-text">
+        <h4>Laporan Harian</h4>
+        <p>Filter dan lihat data peminjaman per tanggal tertentu</p>
+    </div>
+</div>
+
+<!-- Filter Card -->
+<div class="lh-filter-card lh-anim lh-d2">
+    <div class="lh-filter-banner">
+        <i class="fas fa-filter"></i>
+        <h5>Filter Laporan</h5>
+    </div>
+    <div class="lh-filter-body">
+        <form method="POST" action="/laporan_harian" class="lh-filter-row">
+            <div class="lh-filter-group grow">
+                <label class="lh-filter-label">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    Pilih Tanggal
+                </label>
+                <input type="date" name="tanggal" class="lh-date-input" value="{{ tanggal_filter }}" required>
+            </div>
+            <div class="lh-filter-group">
+                <label class="lh-filter-label" style="visibility:hidden;">Aksi</label>
+                <button type="submit" class="lh-btn lh-btn-search">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    Tampilkan
+                </button>
+            </div>
+        </form>
+        <form method="POST" action="/cetak_laporan_harian" style="display:inline;">
+            <input type="hidden" name="tanggal" value="{{ tanggal_filter }}">
+            <button type="submit" class="lh-btn lh-btn-pdf" style="margin-left: 12px;">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Cetak PDF
+            </button>
+        </form>
+        <form method="POST" action="/cetak_excel_harian" style="display:inline;">
+            <input type="hidden" name="tanggal" value="{{ tanggal_filter }}">
+            <button type="submit" class="lh-btn lh-btn-excel" style="margin-left: 12px;">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+                Cetak Excel
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4 col-sm-6">
+        <div class="lh-stat-card lh-stat-blue lh-anim lh-d2">
+            <div class="lh-stat-icon"><i class="fas fa-calendar-alt"></i></div>
+            <div>
+                <div class="lh-stat-label">Hari / Tanggal</div>
+                <div class="lh-stat-value">{{ nama_hari }}, <small>{{ tgl_format }}</small></div>
+            </div>
+            <i class="fas fa-calendar-alt lh-stat-bg"></i>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <div class="lh-stat-card lh-stat-green lh-anim lh-d3">
+            <div class="lh-stat-icon"><i class="fas fa-users"></i></div>
+            <div>
+                <div class="lh-stat-label">Total Peminjam</div>
+                <div class="lh-stat-value">{{ total_orang }} <small>Orang</small></div>
+            </div>
+            <i class="fas fa-users lh-stat-bg"></i>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-12">
+        <div class="lh-stat-card lh-stat-amber lh-anim lh-d3">
+            <div class="lh-stat-icon"><i class="fas fa-clipboard-list"></i></div>
+            <div>
+                <div class="lh-stat-label">Total Transaksi</div>
+                <div class="lh-stat-value">{{ total_transaksi }} <small>Transaksi</small></div>
+            </div>
+            <i class="fas fa-clipboard-list lh-stat-bg"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="lh-card lh-anim lh-d4">
+    <div class="lh-card-header">
+        <h5 class="lh-card-title">
+            <span class="lh-card-title-icon"><i class="fas fa-table-list"></i></span>
+            Detail Peminjaman Hari Ini
+        </h5>
+        <span class="lh-card-date">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            {{ nama_hari }}, {{ tgl_format }}
+        </span>
+    </div>
+    <div class="lh-card-body">
+        <div class="table-responsive">
+            <table class="lh-table">
+                <thead>
+                    <tr>
+                        <th class="td-center" width="5%">No</th>
+                        <th class="td-left" width="15%">Peminjam</th>
+                        <th class="td-center lh-hide-sm" width="10%">NIM</th>
+                        <th class="td-left">Nama Alat</th>
+                        <th class="td-center" width="5%">Jml</th>
+                        <th class="td-center lh-hide-sm" width="14%">Jadwal Ambil</th>
+                        <th class="td-center" width="14%">Jadwal Kembali</th>
+                        <th class="td-center" width="11%">Status</th>
+                        <th class="td-center" width="11%">Denda</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in data_harian %}
+                    <tr>
+                        <td class="td-center">
+                            <span style="color:#94a3b8; font-weight:600;">{{ loop.index }}</span>
+                        </td>
+                        <td class="td-left td-name">{{ p[1] }}</td>
+                        <td class="td-center lh-hide-sm">
+                            <span class="td-nim">{{ p[2] }}</span>
+                        </td>
+                        <td class="td-left td-name">{{ p[3] }}</td>
+                        <td class="td-center">
+                            <span class="td-jml">{{ p[4] }}</span>
+                        </td>
+                        <td class="td-center lh-hide-sm">
+                            {{ p[7] }}
+                            {% if p[8] and p[8] != '-' %}
+                            <span class="td-sub">{{ p[8] }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="td-center">
+                            {{ p[6] }}
+                            {% if p[12] == 'Praktikum' and p[9] %}
+                            <span class="td-sub">Jam: {{ p[9] }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="td-center">
+                            {% if p[10] == 'Disetujui' %}
+                            <span class="lh-badge lh-badge-disetujui">Disetujui</span>
+                            {% elif p[10] == 'Dipinjam' %}
+                            <span class="lh-badge lh-badge-dipinjam">Dipinjam</span>
+                            {% elif p[10] == 'Dikembalikan' %}
+                            <span class="lh-badge lh-badge-dikembalikan">Dikembalikan</span>
+                            {% elif p[10] == 'Menunggu' %}
+                            <span class="lh-badge lh-badge-menunggu">Menunggu</span>
+                            {% else %}
+                            <span class="lh-badge lh-badge-ditolak">{{ p[10] }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="td-center">
+                            {% if p[11] and p[11] > 0 %}
+                            <span class="td-denda-danger">Rp {{ "{:,.0f}".format(p[11]) }}</span>
+                            {% else %}
+                            <span class="td-denda-ok">Rp 0</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr style="animation-delay: 0s;">
+                        <td colspan="9">
+                            <div class="lh-empty">
+                                <div class="lh-empty-icon">
+                                    <i class="fas fa-calendar-xmark"></i>
+                                </div>
+                                <h6>Tidak ada peminjaman</h6>
+                                <p>Tidak ada data peminjaman pada tanggal ini</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMILAB - Sistem Informasi Peminjaman Alat Praktikum</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f0f4ff;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        /* ── Navbar ── */
+        .navbar-custom {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            padding: 14px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            transition: box-shadow 0.3s ease;
+        }
+        .navbar-custom.scrolled {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .navbar-brand-custom {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #0d6efd !important;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+        }
+        .navbar-brand-custom span {
+            color: #1e293b;
+        }
+        .nav-link-custom {
+            color: #475569 !important;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 8px 18px !important;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+            text-decoration: none;
+        }
+        .nav-link-custom:hover {
+            color: #0d6efd !important;
+            background-color: #eef4ff;
+        }
+        .btn-login-nav {
+            background-color: #0d6efd;
+            color: #fff;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(13,110,253,0.3);
+        }
+        .btn-login-nav:hover {
+            background-color: #0b5ed7;
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(13,110,253,0.4);
+        }
+
+        /* ── Hero ── */
+        .hero-section {
+            padding: 140px 0 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -120px;
+            right: -200px;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(13,110,253,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            left: -150px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(59,130,246,0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #eef4ff 0%, #e0edff 100%);
+            border: 1px solid #c7d9f7;
+            color: #0d6efd;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 8px 18px;
+            border-radius: 50px;
+            margin-bottom: 24px;
+        }
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background-color: #0d6efd;
+            border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.3); }
+        }
+
+        .hero-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.18;
+            letter-spacing: -1px;
+            color: #0f172a;
+            margin-bottom: 24px;
+        }
+        .hero-title .highlight {
+            background: linear-gradient(135deg, #0d6efd 0%, #3b82f6 50%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-desc {
+            font-size: 1.05rem;
+            line-height: 1.75;
+            color: #64748b;
+            margin-bottom: 36px;
+            max-width: 520px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .btn-primary-hero {
+            background: linear-gradient(135deg, #0d6efd 0%, #2563eb 100%);
+            color: #fff;
+            border: none;
+            padding: 15px 36px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(13,110,253,0.35);
+        }
+        .btn-primary-hero:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(13,110,253,0.45);
+            color: #fff;
+        }
+        .btn-outline-hero {
+            background: #fff;
+            color: #334155;
+            border: 2px solid #e2e8f0;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-hero:hover {
+            border-color: #0d6efd;
+            color: #0d6efd;
+            background: #f8faff;
+            transform: translateY(-2px);
+        }
+
+        /* ── Ilustrasi SVG ── */
+        .hero-illustration {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .illustration-wrapper {
+            width: 100%;
+            max-width: 540px;
+            position: relative;
+        }
+        .illustration-bg {
+            width: 100%;
+            border-radius: 30px;
+            background: linear-gradient(145deg, #eef4ff 0%, #dbeafe 40%, #e0f2fe 100%);
+            padding: 36px;
+            position: relative;
+            overflow: hidden;
+        }
+        .illustration-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0d6efd, #3b82f6, #06b6d4);
+            border-radius: 30px 30px 0 0;
+        }
+
+        /* Floating elements */
+        .float-card {
+            position: absolute;
+            background: #fff;
+            border-radius: 16px;
+            padding: 14px 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: float 6s ease-in-out infinite;
+            z-index: 2;
+        }
+        .float-card-1 {
+            top: -12px;
+            right: -16px;
+            animation-delay: 0s;
+        }
+        .float-card-2 {
+            bottom: 36px;
+            left: -24px;
+            animation-delay: 2s;
+        }
+        .float-card-3 {
+            bottom: -12px;
+            right: 30px;
+            animation-delay: 4s;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .float-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .float-icon.blue { background: #eef4ff; }
+        .float-icon.green { background: #ecfdf5; }
+        .float-icon.orange { background: #fff7ed; }
+        .float-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        .float-value {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .lab-svg {
+            width: 100%;
+            height: auto;
+        }
+
+        /* ── Stats Bar ── */
+        .stats-bar {
+            background: #fff;
+            border-radius: 20px;
+            padding: 30px 0;
+            margin-top: -20px;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.06);
+            margin-bottom: 60px;
+        }
+        .stat-item {
+            text-align: center;
+            border-right: 1px solid #f1f5f9;
+        }
+        .stat-item:last-child {
+            border-right: none;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0d6efd;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+        .stat-label {
+            font-size: 0.82rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        /* ── Fitur ── */
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #eef4ff;
+            color: #0d6efd;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 8px 18px;
+            border-radius: 50px;
+            margin-bottom: 16px;
+        }
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+        }
+        .section-desc {
+            color: #64748b;
+            font-size: 1.05rem;
+            max-width: 560px;
+            margin: 0 auto 50px;
+            line-height: 1.7;
+        }
+
+        .feature-card {
+            background: #fff;
+            border: 1px solid #f1f5f9;
+            border-radius: 20px;
+            padding: 36px 28px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #0d6efd, #3b82f6);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(13,110,253,0.1);
+            border-color: #e0edff;
+        }
+        .feature-icon-box {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 22px;
+            transition: transform 0.3s ease;
+        }
+        .feature-card:hover .feature-icon-box {
+            transform: scale(1.1) rotate(-3deg);
+        }
+        .feature-icon-box.blue { background: linear-gradient(135deg, #eef4ff, #dbeafe); }
+        .feature-icon-box.green { background: linear-gradient(135deg, #ecfdf5, #d1fae5); }
+        .feature-icon-box.purple { background: linear-gradient(135deg, #f5f3ff, #ede9fe); }
+        .feature-icon-box.orange { background: linear-gradient(135deg, #fff7ed, #fed7aa); }
+        .feature-icon-box.cyan { background: linear-gradient(135deg, #ecfeff, #cffafe); }
+        .feature-icon-box.rose { background: linear-gradient(135deg, #fff1f2, #fecdd3); }
+
+        .feature-card h5 {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+        .feature-card p {
+            color: #64748b;
+            font-size: 0.9rem;
+            line-height: 1.65;
+            margin: 0;
+        }
+
+        /* ── CTA Section ── */
+        .cta-section {
+            background: linear-gradient(135deg, #0d6efd 0%, #1d4ed8 50%, #1e40af 100%);
+            border-radius: 30px;
+            padding: 70px 50px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 60px;
+        }
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .cta-section::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .cta-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 14px;
+        }
+        .cta-desc {
+            color: rgba(255,255,255,0.8);
+            font-size: 1.05rem;
+            margin-bottom: 30px;
+            max-width: 520px;
+        }
+        .btn-cta {
+            background: #fff;
+            color: #0d6efd;
+            border: none;
+            padding: 15px 36px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .btn-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            color: #0d6efd;
+        }
+
+        /* ── Footer ── */
+        .footer {
+            background: #fff;
+            border-top: 1px solid #f1f5f9;
+            padding: 40px 0;
+        }
+        .footer-brand {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #0d6efd;
+            text-decoration: none;
+        }
+        .footer-text {
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 991px) {
+            .hero-title {
+                font-size: 2.2rem;
+            }
+            .hero-section {
+                padding: 120px 0 60px;
+                text-align: center;
+            }
+            .hero-desc {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hero-buttons {
+                justify-content: center;
+            }
+            .hero-illustration {
+                margin-top: 50px;
+            }
+            .float-card-1 { right: 10px; top: -5px; }
+            .float-card-2 { left: 10px; }
+            .float-card-3 { right: 20px; }
+            .stat-item {
+                border-right: none;
+                border-bottom: 1px solid #f1f5f9;
+                padding-bottom: 20px;
+                margin-bottom: 20px;
+            }
+            .stat-item:last-child {
+                border-bottom: none;
+                margin-bottom: 0;
+                padding-bottom: 0;
+            }
+            .cta-section {
+                text-align: center;
+                padding: 50px 30px;
+            }
+            .cta-desc {
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+        @media (max-width: 767px) {
+            .hero-title {
+                font-size: 1.85rem;
+            }
+            .section-title {
+                font-size: 1.7rem;
+            }
+            .cta-title {
+                font-size: 1.5rem;
+            }
+            .nav-links-desktop {
+                display: none !important;
+            }
+            .float-card-2 {
+                display: none;
+            }
+            .illustration-bg {
+                padding: 24px;
+            }
+        }
+        @media (min-width: 768px) {
+            .nav-toggle-mobile {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar-custom" id="navbar">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between">
+                <a class="navbar-brand-custom" href="/">SIMI<span>LAB</span></a>
+                
+                <div class="d-flex align-items-center gap-1 nav-links-desktop">
+                    <a href="#beranda" class="nav-link-custom">Beranda</a>
+                    <a href="#fitur" class="nav-link-custom">Fitur</a>
+                    <a href="#tentang" class="nav-link-custom">Tentang</a>
+                    <a href="#kontak" class="nav-link-custom">Kontak</a>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <a href="/login" class="btn-login-nav">Login</a>
+                    <button class="nav-toggle-mobile btn p-2 border-0" onclick="toggleMobileNav()" aria-label="Menu">
+                        <svg width="24" height="24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="mobileNav" style="display:none; padding-top:16px; border-top:1px solid #f1f5f9; margin-top:14px;">
+                <a href="#beranda" class="nav-link-custom d-block mb-1" onclick="closeMobileNav()">Beranda</a>
+                <a href="#fitur" class="nav-link-custom d-block mb-1" onclick="closeMobileNav()">Fitur</a>
+                <a href="#tentang" class="nav-link-custom d-block mb-1" onclick="closeMobileNav()">Tentang</a>
+                <a href="#kontak" class="nav-link-custom d-block" onclick="closeMobileNav()">Kontak</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="beranda">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="hero-badge">
+                        <span class="dot"></span>
+                        Lab Manajemen Informatika
+                    </div>
+                    <h1 class="hero-title">
+                        Peminjaman Alat Praktikum <span class="highlight">Mudah & Digital</span>
+                    </h1>
+                    <p class="hero-desc">
+                        SIMILAB memudahkan mahasiswa dan dosen Manajemen Informatika dalam mengelola peminjaman alat praktikum — laptop, kamera, router, dan perangkat jaringan secara digital dan realtime.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="/register" class="btn-primary-hero">
+                            Mulai Sekarang
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
+                        <a href="#fitur" class="btn-outline-hero">
+                            Pelajari Lebih Lanjut
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-illustration">
+                        <div class="illustration-wrapper">
+
+                            
+
+                            <!-- Main SVG Illustration: Informatika Lab -->
+                            <div class="illustration-bg">
+                                <svg class="lab-svg" viewBox="0 0 468 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+                                    <!-- ═══ LAPTOP ═══ -->
+                                    <rect x="40" y="60" width="180" height="115" rx="8" fill="#fff" stroke="#d1d5db" stroke-width="2"/>
+                                    <rect x="48" y="68" width="164" height="95" rx="4" fill="#0f172a"/>
+                                    <!-- Screen UI -->
+                                    <rect x="56" y="76" width="50" height="6" rx="3" fill="#0d6efd" opacity="0.8"/>
+                                    <rect x="56" y="88" width="80" height="4" rx="2" fill="#334155"/>
+                                    <rect x="56" y="96" width="60" height="4" rx="2" fill="#334155"/>
+                                    <!-- Dashboard cards on screen -->
+                                    <rect x="56" y="110" width="72" height="38" rx="4" fill="#1e293b"/>
+                                    <rect x="134" y="110" width="72" height="38" rx="4" fill="#1e293b"/>
+                                    <!-- Mini bar chart -->
+                                    <rect x="62" y="136" width="8" height="8" rx="1.5" fill="#0d6efd" opacity="0.4"/>
+                                    <rect x="73" y="130" width="8" height="14" rx="1.5" fill="#0d6efd" opacity="0.6"/>
+                                    <rect x="84" y="126" width="8" height="18" rx="1.5" fill="#0d6efd" opacity="0.8"/>
+                                    <rect x="95" y="128" width="8" height="16" rx="1.5" fill="#3b82f6" opacity="0.7"/>
+                                    <rect x="106" y="132" width="8" height="12" rx="1.5" fill="#3b82f6" opacity="0.5"/>
+                                    <!-- Mini pie -->
+                                    <circle cx="170" cy="129" r="12" stroke="#334155" stroke-width="1.5" fill="none"/>
+                                    <path d="M170 129 L170 117 A12 12 0 0 1 180.4 135Z" fill="#0d6efd" opacity="0.7"/>
+                                    <path d="M170 129 L180.4 135 A12 12 0 0 1 162 138Z" fill="#10b981" opacity="0.6"/>
+                                    <!-- Laptop base -->
+                                    <path d="M24 175 L130 175 L120 190 L38 190 Z" fill="#e2e8f0" stroke="#d1d5db" stroke-width="1.5"/>
+                                    <rect x="28" y="188" width="104" height="6" rx="3" fill="#e2e8f0" stroke="#d1d5db" stroke-width="1.5"/>
+                                    <!-- Keyboard detail -->
+                                    <rect x="36" y="178" width="88" height="3" rx="1.5" fill="#d1d5db"/>
+                                    <rect x="42" y="183" width="76" height="2" rx="1" fill="#e2e8f0"/>
+
+                                    <!-- ═══ ROUTER ═══ -->
+                                    <rect x="260" y="100" width="100" height="60" rx="8" fill="#fff" stroke="#d1d5db" stroke-width="2"/>
+                                    <rect x="268" y="108" width="84" height="36" rx="4" fill="#f8fafc"/>
+                                    <!-- Router LEDs -->
+                                    <circle cx="280" cy="124" r="3" fill="#10b981"/>
+                                    <circle cx="292" cy="124" r="3" fill="#10b981"/>
+                                    <circle cx="304" cy="124" r="3" fill="#0d6efd"/>
+                                    <circle cx="316" cy="124" r="3" fill="#f59e0b"/>
+                                    <!-- Router vents -->
+                                    <rect x="270" y="132" width="6" height="2" rx="1" fill="#e2e8f0"/>
+                                    <rect x="279" y="132" width="6" height="2" rx="1" fill="#e2e8f0"/>
+                                    <rect x="288" y="132" width="6" height="2" rx="1" fill="#e2e8f0"/>
+                                    <rect x="297" y="132" width="6" height="2" rx="1" fill="#e2e8f0"/>
+                                    <rect x="306" y="132" width="6" height="2" rx="1" fill="#e2e8f0"/>
+                                    <rect x="315" y="132" width="6" height="2" rx="1" fill="#e2e8f0"/>
+                                    <rect x="324" y="132" width="6" height="2" rx="1" fill="#e2e8f0"/>
+                                    <rect x="333" y="132" width="6" height="2" rx="1" fill="#e2e8f0"/>
+                                    <rect x="342" y="132" width="6" height="2" rx="1" fill="#e2e8f0"/>
+                                    <!-- Antennas -->
+                                    <line x1="285" y1="100" x2="278" y2="72" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+                                    <circle cx="278" cy="70" r="4" fill="#0d6efd" opacity="0.3" stroke="#0d6efd" stroke-width="1.5"/>
+                                    <line x1="335" y1="100" x2="342" y2="72" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+                                    <circle cx="342" cy="70" r="4" fill="#0d6efd" opacity="0.3" stroke="#0d6efd" stroke-width="1.5"/>
+                                    <!-- WiFi waves -->
+                                    <path d="M300 92 Q310 82 320 92" stroke="#0d6efd" stroke-width="1.5" stroke-linecap="round" opacity="0.4" fill="none"/>
+                                    <path d="M294 86 Q310 72 326 86" stroke="#0d6efd" stroke-width="1.5" stroke-linecap="round" opacity="0.25" fill="none"/>
+                                    <path d="M288 80 Q310 62 332 80" stroke="#0d6efd" stroke-width="1.5" stroke-linecap="round" opacity="0.12" fill="none"/>
+                                    <!-- Router ports -->
+                                    <rect x="272" y="148" width="10" height="8" rx="1.5" fill="#e2e8f0" stroke="#d1d5db" stroke-width="1"/>
+                                    <rect x="286" y="148" width="10" height="8" rx="1.5" fill="#e2e8f0" stroke="#d1d5db" stroke-width="1"/>
+                                    <rect x="300" y="148" width="10" height="8" rx="1.5" fill="#e2e8f0" stroke="#d1d5db" stroke-width="1"/>
+                                    <rect x="314" y="148" width="10" height="8" rx="1.5" fill="#10b981" stroke="#bbf7d0" stroke-width="1"/>
+                                    <rect x="328" y="148" width="10" height="8" rx="1.5" fill="#e2e8f0" stroke="#d1d5db" stroke-width="1"/>
+                                    <rect x="342" y="148" width="10" height="8" rx="1.5" fill="#e2e8f0" stroke="#d1d5db" stroke-width="1"/>
+
+                                    <!-- ═══ CAMERA (DSLR) ═══ -->
+                                    <g transform="translate(55, 210)">
+                                        <!-- Camera body -->
+                                        <rect x="0" y="20" width="80" height="55" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+                                        <!-- Lens mount -->
+                                        <circle cx="40" cy="47" r="22" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+                                        <circle cx="40" cy="47" r="16" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+                                        <circle cx="40" cy="47" r="10" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+                                        <circle cx="40" cy="47" r="4" fill="#0d6efd" opacity="0.3"/>
+                                        <!-- Lens reflection -->
+                                        <circle cx="34" cy="42" r="2" fill="#fff" opacity="0.15"/>
+                                        <!-- Flash -->
+                                        <rect x="62" y="26" width="14" height="8" rx="2" fill="#334155"/>
+                                        <!-- Mode dial -->
+                                        <circle cx="14" cy="30" r="6" fill="#334155" stroke="#475569" stroke-width="1"/>
+                                        <line x1="14" y1="26" x2="14" y2="30" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>
+                                        <!-- Grip -->
+                                        <rect x="0" y="24" width="10" height="47" rx="3" fill="#334155"/>
+                                        <line x1="4" y1="30" x2="4" y2="65" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+                                        <!-- Viewfinder -->
+                                        <rect x="28" y="22" width="24" height="6" rx="2" fill="#334155"/>
+                                    </g>
+
+                                    <!-- ═══ SWITCH / HUB ═══ -->
+                                    <g transform="translate(230, 210)">
+                                        <rect x="0" y="10" width="120" height="65" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="2"/>
+                                        <rect x="8" y="18" width="104" height="42" rx="3" fill="#f8fafc"/>
+                                        <!-- Ports row 1 -->
+                                        <rect x="14" y="24" width="8" height="6" rx="1" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                        <rect x="26" y="24" width="8" height="6" rx="1" fill="#0d6efd" stroke="#93c5fd" stroke-width="0.8"/>
+                                        <rect x="38" y="24" width="8" height="6" rx="1" fill="#0d6efd" stroke="#93c5fd" stroke-width="0.8"/>
+                                        <rect x="50" y="24" width="8" height="6" rx="1" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                        <rect x="62" y="24" width="8" height="6" rx="1" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                        <rect x="74" y="24" width="8" height="6" rx="1" fill="#10b981" stroke="#6ee7b7" stroke-width="0.8"/>
+                                        <rect x="86" y="24" width="8" height="6" rx="1" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                        <rect x="98" y="24" width="8" height="6" rx="1" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                        <!-- Ports row 2 -->
+                                        <rect x="14" y="36" width="8" height="6" rx="1" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                        <rect x="26" y="36" width="8" height="6" rx="1" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                        <rect x="38" y="36" width="8" height="6" rx="1" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                        <rect x="50" y="36" width="8" height="6" rx="1" fill="#10b981" stroke="#6ee7b7" stroke-width="0.8"/>
+                                        <rect x="62" y="36" width="8" height="6" rx="1" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                        <rect x="74" y="36" width="8" height="6" rx="1" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                        <rect x="86" y="36" width="8" height="6" rx="1" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                        <rect x="98" y="36" width="8" height="6" rx="1" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                        <!-- Power LED -->
+                                        <circle cx="112" y="52" r="3" fill="#10b981"/>
+                                        <!-- Label -->
+                                        <text x="60" y="72" text-anchor="middle" font-size="6" font-family="Plus Jakarta Sans, sans-serif" fill="#94a3b8" font-weight="600">MANAGED SWITCH</text>
+                                    </g>
+
+                                    <!-- ═══ NETWORK CABLES ═══ -->
+                                    <!-- Laptop to Router -->
+                                    <path d="M220 130 L240 130 Q250 130 255 120 L258 115" stroke="#0d6efd" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.4" fill="none"/>
+                                    <!-- Router to Switch -->
+                                    <path d="M310 160 L310 180 Q310 195 300 200 L295 205" stroke="#0d6efd" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.4" fill="none"/>
+                                    <!-- Switch to Camera -->
+                                    <path d="M230 242 L160 242 Q148 242 142 240 L138 238" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.35" fill="none"/>
+
+                                    <!-- ═══ SERVER RACK (background) ═══ -->
+                                    <rect x="380" y="40" width="70" height="160" rx="8" fill="#fff" stroke="#d1d5db" stroke-width="2" opacity="0.7"/>
+                                    <rect x="388" y="50" width="54" height="18" rx="3" fill="#f1f5f9" opacity="0.7"/>
+                                    <circle cx="434" cy="59" r="2.5" fill="#10b981" opacity="0.6"/>
+                                    <rect x="388" y="73" width="54" height="18" rx="3" fill="#f1f5f9" opacity="0.7"/>
+                                    <circle cx="434" cy="82" r="2.5" fill="#0d6efd" opacity="0.6"/>
+                                    <rect x="388" y="96" width="54" height="18" rx="3" fill="#f1f5f9" opacity="0.7"/>
+                                    <circle cx="434" cy="105" r="2.5" fill="#10b981" opacity="0.6"/>
+                                    <rect x="388" y="119" width="54" height="18" rx="3" fill="#f1f5f9" opacity="0.7"/>
+                                    <circle cx="434" cy="128" r="2.5" fill="#f59e0b" opacity="0.6"/>
+                                    <rect x="388" y="142" width="54" height="18" rx="3" fill="#f1f5f9" opacity="0.7"/>
+                                    <circle cx="434" cy="151" r="2.5" fill="#10b981" opacity="0.6"/>
+                                    <rect x="388" y="165" width="54" height="12" rx="3" fill="#f8fafc" opacity="0.7"/>
+                                    <!-- Router to Server -->
+                                    <path d="M360 130 L376 130 Q380 130 382 120" stroke="#0d6efd" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.25" fill="none"/>
+
+                                    <!-- ═══ DECORATIVE ELEMENTS ═══ -->
+                                    <!-- Signal waves from camera -->
+                                    <path d="M105 240 Q115 230 125 240" stroke="#f59e0b" stroke-width="1" stroke-linecap="round" opacity="0.3" fill="none"/>
+                                    <path d="M100 234 Q115 220 130 234" stroke="#f59e0b" stroke-width="1" stroke-linecap="round" opacity="0.18" fill="none"/>
+
+                                    <!-- Code snippet floating -->
+                                    <g transform="translate(395, 218)" opacity="0.5">
+                                        <rect x="0" y="0" width="48" height="36" rx="4" fill="#1e293b"/>
+                                        <rect x="6" y="6" width="16" height="2.5" rx="1" fill="#0d6efd" opacity="0.6"/>
+                                        <rect x="6" y="12" width="28" height="2" rx="1" fill="#334155"/>
+                                        <rect x="10" y="18" width="20" height="2" rx="1" fill="#10b981" opacity="0.5"/>
+                                        <rect x="10" y="24" width="14" height="2" rx="1" fill="#334155"/>
+                                        <rect x="6" y="30" width="24" height="2" rx="1" fill="#f59e0b" opacity="0.4"/>
+                                    </g>
+
+                                    <!-- Floating particles -->
+                                    <circle cx="20" cy="50" r="3" fill="#0d6efd" opacity="0.08"/>
+                                    <circle cx="460" cy="220" r="4" fill="#3b82f6" opacity="0.06"/>
+                                    <circle cx="240" cy="300" r="3" fill="#0d6efd" opacity="0.06"/>
+                                    <circle cx="420" cy="310" r="2.5" fill="#06b6d4" opacity="0.08"/>
+                                    <circle cx="15" cy="300" r="2" fill="#3b82f6" opacity="0.07"/>
+
+                                    <!-- Circuit traces bottom -->
+                                    <path d="M30 310 L60 310 L60 298" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/>
+                                    <circle cx="60" cy="296" r="2" fill="#e2e8f0"/>
+                                    <path d="M180 315 L210 315 L210 300" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/>
+                                    <circle cx="210" cy="298" r="2" fill="#e2e8f0"/>
+                                    <path d="M350 320 L380 320 L380 305" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/>
+                                    <circle cx="380" cy="303" r="2" fill="#e2e8f0"/>
+
+                                    <!-- Ethernet cable plug detail -->
+                                    <rect x="217" y="226" width="14" height="8" rx="2" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                    <rect x="220" y="228" width="3" height="4" rx="0.5" fill="#cbd5e1"/>
+                                    <rect x="225" y="228" width="3" height="4" rx="0.5" fill="#cbd5e1"/>
+
+                                    <!-- USB label on laptop -->
+                                    <rect x="150" y="170" width="22" height="8" rx="2" fill="#e2e8f0" stroke="#d1d5db" stroke-width="0.8"/>
+                                    <rect x="154" y="173" width="4" height="2" rx="0.5" fill="#cbd5e1"/>
+
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+
+    <!-- Fitur Section -->
+    <section class="container mb-5" id="fitur">
+        <div class="text-center">
+            <div class="section-label">Fitur Unggulan</div>
+            <h2 class="section-title">Semua yang Anda Butuhkan<br>dalam Satu Platform</h2>
+            <p class="section-desc">Dirancang khusus untuk kebutuhan peminjaman alat praktikum Laboratorium Manajemen Informatika.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-card">
+                    <div class="feature-icon-box blue">💻</div>
+                    <h5>Manajemen Perangkat</h5>
+                    <p>Kelola data laptop, PC, kamera, router, switch, dan seluruh perangkat jaringan lab MI secara terstruktur.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-card">
+                    <div class="feature-icon-box green">📊</div>
+                    <h5>Dashboard Analitik</h5>
+                    <p>Pantau grafik peminjaman dan ketersediaan alat secara realtime melalui dashboard interaktif.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-card">
+                    <div class="feature-icon-box purple">🔒</div>
+                    <h5>Keamanan Terjamin</h5>
+                    <p>Sistem login terproteksi dengan pembagian hak akses ketat antara Admin, Dosen, dan Mahasiswa.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-card">
+                    <div class="feature-icon-box orange">📄</div>
+                    <h5>Laporan Otomatis</h5>
+                    <p>Cetak laporan peminjaman harian dan inventaris menjadi file PDF atau Excel kapan saja.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-card">
+                    <div class="feature-icon-box cyan">🔔</div>
+                    <h5>Notifikasi Realtime</h5>
+                    <p>Dapatkan notifikasi otomatis saat pengajuan disetujui, ditolak, atau tenggat pengembalian.</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="feature-card">
+                    <div class="feature-icon-box rose">🔍</div>
+                    <h5>Pencarian Cerdas</h5>
+                    <p>Temukan alat dengan cepat menggunakan pencarian dan filter berdasarkan kategori perangkat.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="container" id="tentang">
+        <div class="cta-section">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h2 class="cta-title">Siap Mengelola Lab MI Anda?</h2>
+                    <p class="cta-desc">Bergabung dengan program studi yang telah menggunakan SIMILAB untuk digitalisasi peminjaman alat praktikum Manajemen Informatika.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="/register" class="btn-cta">
+                        Daftar Gratis
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" id="kontak">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-7">
+                    <a class="footer-brand" href="/">SIMILAB</a>
+                    <p class="footer-text mt-1 mb-0">Sistem Informasi Peminjaman Alat Praktikum Laboratorium Manajemen Informatika</p>
+                </div>
+                <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                    <p class="footer-text mb-0">&copy; 2026 SIMILAB. Hak Cipta Dilindungi.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile nav toggle
+        function toggleMobileNav() {
+            const nav = document.getElementById('mobileNav');
+            nav.style.display = nav.style.display === 'none' ? 'block' : 'none';
+        }
+        function closeMobileNav() {
+            document.getElementById('mobileNav').style.display = 'none';
+        }
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Counter animation for stats
+        const observerOptions = { threshold: 0.5 };
+        const statObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.querySelectorAll('.stat-number').forEach(el => {
+                        const text = el.textContent;
+                        const num = parseFloat(text.replace(/,/g, ''));
+                        if (!isNaN(num) && !text.includes('%')) {
+                            animateCount(el, 0, num, 1200);
+                        }
+                    });
+                    statObserver.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        const statsBar = document.querySelector('.stats-bar');
+        if (statsBar) statObserver.observe(statsBar);
+
+        function animateCount(el, start, end, duration) {
+            const startTime = performance.now();
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                const current = Math.floor(start + (end - start) * ease);
+                el.textContent = current.toLocaleString('id-ID');
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+    </script>
+</body>
+</html>

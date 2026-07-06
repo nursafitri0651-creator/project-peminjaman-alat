@@ -1,0 +1,678 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    /* ── Page Header ── */
+    .inv-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+    .inv-header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .inv-header-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #eef4ff, #dbeafe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #0d6efd;
+        flex-shrink: 0;
+    }
+    .inv-header-text h4 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 2px;
+    }
+    .inv-header-text p {
+        font-size: 0.84rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+    .inv-btn-pdf {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 16px rgba(239,68,68,0.3);
+    }
+    .inv-btn-pdf:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 24px rgba(239,68,68,0.4);
+        color: #fff;
+    }
+    .inv-btn-pdf svg {
+        width: 18px; height: 18px; stroke: currentColor; fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* ── Stat Cards ── */
+    .inv-stat-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 22px 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 6px 24px rgba(0,0,0,0.03);
+        transition: all 0.35s cubic-bezier(.175,.885,.32,1.275);
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        border: 1px solid rgba(241,245,249,0.8);
+    }
+    .inv-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 36px rgba(0,0,0,0.08);
+    }
+    .inv-stat-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #fff;
+        flex-shrink: 0;
+    }
+    .inv-stat-bg {
+        position: absolute;
+        right: -4px;
+        bottom: -6px;
+        font-size: 76px;
+        opacity: 0.035;
+        pointer-events: none;
+    }
+    .inv-stat-number {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1;
+        margin-bottom: 3px;
+    }
+    .inv-stat-label {
+        font-size: 0.78rem;
+        color: #94a3b8;
+        font-weight: 500;
+    }
+    .inv-stat-blue { border-left: 4px solid #0d6efd; }
+    .inv-stat-blue .inv-stat-icon { background: linear-gradient(135deg, #0d6efd, #2563eb); }
+    .inv-stat-green { border-left: 4px solid #10b981; }
+    .inv-stat-green .inv-stat-icon { background: linear-gradient(135deg, #10b981, #059669); }
+    .inv-stat-red { border-left: 4px solid #ef4444; }
+    .inv-stat-red .inv-stat-icon { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .inv-stat-amber { border-left: 4px solid #f59e0b; }
+    .inv-stat-amber .inv-stat-icon { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+    /* ── Table Card ── */
+    .inv-card {
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 8px 30px rgba(0,0,0,0.04);
+        border: 1px solid rgba(241,245,249,0.8);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+    .inv-card-header {
+        padding: 20px 28px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .inv-card-header-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    .inv-card-header-icon.icon-blue { background: #eef4ff; color: #0d6efd; }
+    .inv-card-header-icon.icon-amber { background: #fffbeb; color: #f59e0b; }
+    .inv-card-header-icon.icon-red { background: #fef2f2; color: #ef4444; }
+    .inv-card-header h5 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+    .inv-card-body {
+        padding: 0;
+    }
+
+    /* ── Table ── */
+    .inv-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .inv-table thead th {
+        background: #f8fafc;
+        border: none;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 14px 16px;
+        white-space: nowrap;
+    }
+    .inv-table thead th:first-child { border-radius: 0; }
+    .inv-table thead th:last-child { border-radius: 0; }
+    .inv-table thead th.text-center,
+    .inv-table thead th[align="center"] { text-align: center; }
+    .inv-table tbody td {
+        font-size: 0.84rem;
+        color: #334155;
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+    .inv-table tbody tr { transition: background 0.2s ease; }
+    .inv-table tbody tr:hover { background: #f8faff; }
+    .inv-table tbody tr:last-child td { border-bottom: none; }
+    .inv-table tbody tr.row-danger { background: #fef2f2; }
+    .inv-table tbody tr.row-danger:hover { background: #fee2e2; }
+    .inv-table .td-name { font-weight: 600; color: #0f172a; }
+    .inv-table .td-baik { color: #059669; font-weight: 700; text-align: center; }
+    .inv-table .td-rusak { color: #ef4444; font-weight: 700; text-align: center; }
+    .inv-table .td-total { font-weight: 700; color: #0f172a; text-align: center; }
+    .inv-table .td-tersedia { font-weight: 700; color: #0d6efd; text-align: center; }
+    .inv-table .td-center { text-align: center; }
+
+    /* ── Progress Bar Custom ── */
+    .inv-progress-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .inv-progress {
+        flex: 1;
+        height: 10px;
+        background: #f1f5f9;
+        border-radius: 50px;
+        overflow: hidden;
+    }
+    .inv-progress-bar {
+        height: 100%;
+        border-radius: 50px;
+        transition: width 0.8s cubic-bezier(.4,0,.2,1);
+    }
+    .inv-progress-bar.bar-green {
+        background: linear-gradient(90deg, #10b981, #34d399);
+        box-shadow: 0 0 8px rgba(16,185,129,0.3);
+    }
+    .inv-progress-bar.bar-amber {
+        background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        box-shadow: 0 0 8px rgba(245,158,11,0.3);
+    }
+    .inv-progress-bar.bar-red {
+        background: linear-gradient(90deg, #ef4444, #f87171);
+        box-shadow: 0 0 8px rgba(239,68,68,0.3);
+    }
+    .inv-progress-pct {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #334155;
+        min-width: 40px;
+        text-align: right;
+    }
+
+    /* ── Badges ── */
+    .inv-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 13px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.1px;
+        white-space: nowrap;
+    }
+    .inv-badge::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .inv-badge-baik { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    .inv-badge-baik::before { background: #10b981; }
+    .inv-badge-tidak { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .inv-badge-tidak::before { background: #ef4444; }
+    .inv-badge-sebagian { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+    .inv-badge-sebagian::before { background: #f59e0b; }
+
+    /* Severity Badges */
+    .inv-severity {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .inv-severity i { font-size: 12px; }
+    .inv-severity-berat {
+        background: linear-gradient(135deg, #fef2f2, #fee2e2);
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+    .inv-severity-sedang {
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+    .inv-severity-ringan {
+        background: linear-gradient(135deg, #eff6ff, #dbeafe);
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+
+    /* Rusak count badge */
+    .inv-rusak-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 800;
+        box-shadow: 0 2px 10px rgba(239,68,68,0.3);
+    }
+
+    /* Category tag */
+    .inv-cat-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        color: #334155;
+    }
+    .inv-cat-tag i {
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+    /* Empty State */
+    .inv-empty {
+        text-align: center;
+        padding: 52px 20px;
+        color: #94a3b8;
+    }
+    .inv-empty-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin-bottom: 16px;
+    }
+    .inv-empty-icon.icon-ok { background: #f0fdf4; color: #10b981; }
+    .inv-empty-icon.icon-neutral { background: #f1f5f9; color: #94a3b8; }
+    .inv-empty h6 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 4px;
+    }
+    .inv-empty p {
+        font-size: 0.82rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    /* ── Damaged Card Accent ── */
+    .inv-card-danger {
+        border-top: 3px solid #ef4444;
+    }
+
+    /* ── Animations ── */
+    @keyframes invFadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .inv-anim { animation: invFadeUp 0.5s ease forwards; }
+    .inv-d1 { animation-delay: .05s; opacity: 0; }
+    .inv-d2 { animation-delay: .1s; opacity: 0; }
+    .inv-d3 { animation-delay: .15s; opacity: 0; }
+    .inv-d4 { animation-delay: .2s; opacity: 0; }
+    .inv-d5 { animation-delay: .3s; opacity: 0; }
+    .inv-d6 { animation-delay: .4s; opacity: 0; }
+    .inv-d7 { animation-delay: .5s; opacity: 0; }
+
+    /* Progress bar animate on load */
+    @keyframes progressGrow {
+        from { width: 0 !important; }
+    }
+    .inv-progress-bar {
+        animation: progressGrow 1s cubic-bezier(.4,0,.2,1) forwards;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 767px) {
+        .inv-header { flex-direction: column; align-items: flex-start; }
+        .inv-btn-pdf { width: 100%; justify-content: center; }
+        .inv-stat-bg { display: none; }
+        .inv-card-header { padding: 16px 20px; }
+        .inv-table thead th,
+        .inv-table tbody td { padding: 10px 10px; font-size: 0.78rem; }
+        .inv-progress-wrap { flex-direction: column; align-items: flex-start; gap: 4px; }
+        .inv-progress { width: 100%; }
+        .inv-progress-pct { text-align: left; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="inv-header inv-anim inv-d1">
+    <div class="inv-header-left">
+        <div class="inv-header-icon">
+            <i class="fas fa-boxes-stacked"></i>
+        </div>
+        <div class="inv-header-text">
+            <h4>Laporan Inventaris & Kerusakan</h4>
+            <p>Ringkasan kondisi seluruh alat laboratorium</p>
+        </div>
+    </div>
+    <a href="/cetak_inventaris" class="inv-btn-pdf">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Cetak Inventaris (PDF)
+    </a>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="inv-stat-card inv-stat-blue inv-anim inv-d1">
+            <div class="inv-stat-icon"><i class="fas fa-boxes-stacked"></i></div>
+            <div>
+                <div class="inv-stat-number">{{ total_seluruh }}</div>
+                <div class="inv-stat-label">Total Unit</div>
+            </div>
+            <i class="fas fa-boxes-stacked inv-stat-bg"></i>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="inv-stat-card inv-stat-green inv-anim inv-d2">
+            <div class="inv-stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div>
+                <div class="inv-stat-number">{{ total_baik }}</div>
+                <div class="inv-stat-label">Unit Baik</div>
+            </div>
+            <i class="fas fa-check-circle inv-stat-bg"></i>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="inv-stat-card inv-stat-red inv-anim inv-d3">
+            <div class="inv-stat-icon"><i class="fas fa-times-circle"></i></div>
+            <div>
+                <div class="inv-stat-number">{{ total_rusak }}</div>
+                <div class="inv-stat-label">Unit Rusak</div>
+            </div>
+            <i class="fas fa-times-circle inv-stat-bg"></i>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="inv-stat-card inv-stat-amber inv-anim inv-d4">
+            <div class="inv-stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div>
+                <div class="inv-stat-number">{{ alat_rusak }}</div>
+                <div class="inv-stat-label">Jenis Alat Rusak</div>
+            </div>
+            <i class="fas fa-exclamation-triangle inv-stat-bg"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Tabel Inventaris Lengkap -->
+<div class="inv-card inv-anim inv-d5">
+    <div class="inv-card-header">
+        <span class="inv-card-header-icon icon-blue"><i class="fas fa-list"></i></span>
+        <h5>Data Inventaris Lengkap</h5>
+    </div>
+    <div class="inv-card-body">
+        <div class="table-responsive">
+            <table class="inv-table">
+                <thead>
+                    <tr>
+                        <th class="td-center" width="5%">No</th>
+                        <th width="18%">Nama Alat</th>
+                        <th width="12%">Kategori</th>
+                        <th class="td-center" width="8%">Total</th>
+                        <th class="td-center" width="8%">Baik</th>
+                        <th class="td-center" width="8%">Rusak</th>
+                        <th class="td-center" width="8%">Tersedia</th>
+                        <th class="td-center" width="10%">Kondisi</th>
+                        <th width="18%">Persentase Baik</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_inventaris %}
+                    <tr>
+                        <td class="td-center">{{ loop.index }}</td>
+                        <td class="td-name">{{ row[1] }}</td>
+                        <td>{{ row[2] }}</td>
+                        <td class="td-total">{{ row[3] }}</td>
+                        <td class="td-baik">{{ row[4] }}</td>
+                        <td class="td-rusak">{{ row[5] }}</td>
+                        <td class="td-tersedia">{{ row[6] }}</td>
+                        <td class="td-center">
+                            {% if row[7] == 'Baik' %}
+                            <span class="inv-badge inv-badge-baik">Baik</span>
+                            {% elif row[7] == 'Tidak Baik' %}
+                            <span class="inv-badge inv-badge-tidak">Tidak Baik</span>
+                            {% else %}
+                            <span class="inv-badge inv-badge-sebagian">Sebagian Baik</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row[3] and row[3] > 0 %}
+                            {% set persen = ((row[4] / row[3]) * 100)|int %}
+                            <div class="inv-progress-wrap">
+                                <div class="inv-progress">
+                                    <div class="inv-progress-bar {% if persen >= 70 %}bar-green{% elif persen >= 40 %}bar-amber{% else %}bar-red{% endif %}" style="width: {{ persen }}%;"></div>
+                                </div>
+                                <span class="inv-progress-pct">{{ persen }}%</span>
+                            </div>
+                            {% else %}
+                            <span style="color:#cbd5e1;">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9">
+                        <div class="inv-empty">
+                            <div class="inv-empty-icon icon-neutral"><i class="fas fa-inbox"></i></div>
+                            <h6>Belum ada data inventaris</h6>
+                            <p>Tambahkan alat baru untuk mulai mengelola inventaris</p>
+                        </div>
+                    </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Ringkasan Per Kategori -->
+<div class="inv-card inv-anim inv-d6">
+    <div class="inv-card-header">
+        <span class="inv-card-header-icon icon-amber"><i class="fas fa-layer-group"></i></span>
+        <h5>Ringkasan Per Kategori</h5>
+    </div>
+    <div class="inv-card-body">
+        <div class="table-responsive">
+            <table class="inv-table">
+                <thead>
+                    <tr>
+                        <th>Kategori</th>
+                        <th class="td-center">Jumlah Jenis</th>
+                        <th class="td-center">Total Unit</th>
+                        <th class="td-center">Unit Baik</th>
+                        <th class="td-center">Unit Rusak</th>
+                        <th class="td-center" width="22%">Persentase Baik</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in per_kategori %}
+                    <tr>
+                        <td>
+                            <span class="inv-cat-tag">
+                                <i class="fas fa-tag"></i>
+                                <strong>{{ row[0] }}</strong>
+                            </span>
+                        </td>
+                        <td class="td-center">{{ row[1] }}</td>
+                        <td class="td-total">{{ row[2] }}</td>
+                        <td class="td-baik">{{ row[3] }}</td>
+                        <td class="td-rusak">{{ row[4] }}</td>
+                        <td>
+                            {% if row[2] and row[2] > 0 %}
+                            {% set persen_kat = ((row[3] / row[2]) * 100)|int %}
+                            <div class="inv-progress-wrap">
+                                <div class="inv-progress">
+                                    <div class="inv-progress-bar {% if persen_kat >= 70 %}bar-green{% elif persen_kat >= 40 %}bar-amber{% else %}bar-red{% endif %}" style="width: {{ persen_kat }}%;"></div>
+                                </div>
+                                <span class="inv-progress-pct">{{ persen_kat }}%</span>
+                            </div>
+                            {% else %}
+                            <span style="color:#cbd5e1;">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                        <div class="inv-empty">
+                            <div class="inv-empty-icon icon-neutral"><i class="fas fa-inbox"></i></div>
+                            <h6>Belum ada data kategori</h6>
+                        </div>
+                    </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Daftar Alat Rusak -->
+<div class="inv-card inv-card-danger inv-anim inv-d7">
+    <div class="inv-card-header" style="border-bottom-color: #fecaca;">
+        <span class="inv-card-header-icon icon-red"><i class="fas fa-triangle-exclamation"></i></span>
+        <h5>Daftar Alat yang Mengalami Kerusakan</h5>
+        {% set ns = namespace(counter=0) %}
+        {% for row in data_inventaris %}
+            {% if row[5] and row[5] > 0 %}
+                {% set ns.counter = ns.counter + 1 %}
+            {% endif %}
+        {% endfor %}
+        {% if ns.counter > 0 %}
+        <span class="inv-rusak-count">{{ ns.counter }}</span>
+        {% endif %}
+    </div>
+    <div class="inv-card-body">
+        {% set ns2 = namespace(ada_rusak=false, counter=0) %}
+        <div class="table-responsive">
+            <table class="inv-table">
+                <thead>
+                    <tr>
+                        <th class="td-center" width="5%">No</th>
+                        <th>Nama Alat</th>
+                        <th>Kategori</th>
+                        <th class="td-center">Jumlah Rusak</th>
+                        <th class="td-center">Jumlah Baik</th>
+                        <th class="td-center">Tingkat Kerusakan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data_inventaris %}
+                        {% if row[5] and row[5] > 0 %}
+                        {% set ns2.ada_rusak = true %}
+                        {% set ns2.counter = ns2.counter + 1 %}
+                        <tr class="row-danger">
+                            <td class="td-center">{{ ns2.counter }}</td>
+                            <td class="td-name">{{ row[1] }}</td>
+                            <td>{{ row[2] }}</td>
+                            <td class="td-center">
+                                <span class="inv-rusak-count" style="min-width:28px; height:28px; font-size:0.82rem;">{{ row[5] }}</span>
+                            </td>
+                            <td class="td-center">
+                                <span class="inv-badge inv-badge-baik">{{ row[4] }}</span>
+                            </td>
+                            <td class="td-center">
+                                {% if row[3] and row[3] > 0 %}
+                                    {% set tingkat = ((row[5] / row[3]) * 100)|int %}
+                                    {% if tingkat >= 50 %}
+                                    <span class="inv-severity inv-severity-berat">
+                                        <i class="fas fa-skull-crossbones"></i> Berat ({{ tingkat }}%)
+                                    </span>
+                                    {% elif tingkat >= 25 %}
+                                    <span class="inv-severity inv-severity-sedang">
+                                        <i class="fas fa-exclamation"></i> Sedang ({{ tingkat }}%)
+                                    </span>
+                                    {% else %}
+                                    <span class="inv-severity inv-severity-ringan">
+                                        <i class="fas fa-info-circle"></i> Ringan ({{ tingkat }}%)
+                                    </span>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if not ns2.ada_rusak %}
+                    <tr>
+                        <td colspan="6">
+                        <div class="inv-empty">
+                            <div class="inv-empty-icon icon-ok"><i class="fas fa-check-circle"></i></div>
+                                <h6 style="color:#059669;">Tidak ada alat yang rusak</h6>
+                                <p>Semua inventaris dalam kondisi baik</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

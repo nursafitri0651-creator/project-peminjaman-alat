@@ -1,0 +1,969 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - SIMLAB{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+    /* ── Scoped Reset ── */
+    .dash-welcome,
+    .dash-stat-card,
+    .dash-stat-card *,
+    .dash-chart-card,
+    .dash-chart-card *,
+    .dash-quick-action,
+    .dash-quick-action *,
+    .dash-table-card,
+    .dash-table-card *,
+    .dash-denda-alert,
+    .dash-denda-alert *,
+    .dash-badge,
+    .dash-role-card,
+    .dash-role-card *,
+    .dash-empty {
+        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    }
+
+    /* ── Animations ── */
+    @keyframes dashFadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseWarning {
+        0%, 100% { transform: scale(1); opacity: 0.2; }
+        50% { transform: scale(1.12); opacity: 0.4; }
+    }
+
+    .dash-anim { opacity: 0; animation: dashFadeUp 0.5s ease forwards; }
+    .dash-d1 { animation-delay: .05s }
+    .dash-d2 { animation-delay: .1s }
+    .dash-d3 { animation-delay: .15s }
+    .dash-d4 { animation-delay: .2s }
+    .dash-d5 { animation-delay: .28s }
+    .dash-d6 { animation-delay: .36s }
+    .dash-d7 { animation-delay: .42s }
+
+    /* ── Welcome Bar ── */
+    .dash-welcome {
+        background: linear-gradient(135deg, #0d6efd 0%, #2563eb 50%, #1d4ed8 100%);
+        border-radius: 20px;
+        padding: 26px 32px;
+        margin-bottom: 28px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+    }
+    .dash-welcome::before {
+        content: '';
+        position: absolute;
+        top: -60%;
+        right: -8%;
+        width: 320px;
+        height: 320px;
+        background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    .dash-welcome::after {
+        content: '';
+        position: absolute;
+        bottom: -40%;
+        left: 20%;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    .dash-welcome h4 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+        position: relative;
+        z-index: 1;
+    }
+    .dash-welcome p {
+        font-size: 0.85rem;
+        opacity: 0.8;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ── Stat Cards ── */
+    .dash-stat-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 22px 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 6px 24px rgba(0,0,0,0.03);
+        transition: all 0.35s cubic-bezier(.175,.885,.32,1.275);
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        border: 1px solid rgba(241,245,249,0.8);
+    }
+    .dash-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 36px rgba(0,0,0,0.08);
+    }
+    .dash-stat-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #fff;
+        flex-shrink: 0;
+    }
+    .dash-stat-bg-icon {
+        position: absolute;
+        right: -4px;
+        bottom: -6px;
+        font-size: 76px;
+        opacity: 0.035;
+        pointer-events: none;
+    }
+    .dash-stat-number {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1;
+        margin-bottom: 3px;
+    }
+    .dash-stat-label {
+        font-size: 0.78rem;
+        color: #94a3b8;
+        font-weight: 500;
+        letter-spacing: 0.1px;
+    }
+
+    /* Color variants */
+    .dash-stat-blue .dash-stat-icon { background: linear-gradient(135deg, #0d6efd, #2563eb); }
+    .dash-stat-amber .dash-stat-icon { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .dash-stat-green .dash-stat-icon { background: linear-gradient(135deg, #10b981, #059669); }
+    .dash-stat-red .dash-stat-icon { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+    .dash-stat-blue { border-left: 4px solid #0d6efd; }
+    .dash-stat-amber { border-left: 4px solid #f59e0b; }
+    .dash-stat-green { border-left: 4px solid #10b981; }
+    .dash-stat-red { border-left: 4px solid #ef4444; }
+
+    /* ── Chart Cards ── */
+    .dash-chart-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 26px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 6px 24px rgba(0,0,0,0.03);
+        margin-bottom: 24px;
+        border: 1px solid rgba(241,245,249,0.8);
+    }
+    .dash-chart-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .dash-chart-title i {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+    .dash-chart-title .icon-blue { background: #eef4ff; color: #0d6efd; }
+    .dash-chart-title .icon-amber { background: #fffbeb; color: #f59e0b; }
+
+    /* ── Quick Actions ── */
+    .dash-quick-action {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 26px 16px;
+        background: #fff;
+        border-radius: 18px;
+        text-decoration: none;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 6px 24px rgba(0,0,0,0.03);
+        transition: all 0.35s cubic-bezier(.175,.885,.32,1.275);
+        border: 2px solid transparent;
+        gap: 14px;
+    }
+    .dash-quick-action:hover {
+        transform: translateY(-5px);
+        border-color: #0d6efd;
+        box-shadow: 0 10px 32px rgba(13,110,253,0.1);
+    }
+    .dash-quick-action i {
+        font-size: 26px;
+        transition: transform 0.3s ease;
+    }
+    .dash-quick-action:hover i {
+        transform: scale(1.15);
+    }
+    .dash-quick-action span {
+        font-size: 0.78rem;
+        color: #475569;
+        font-weight: 600;
+        text-align: center;
+        line-height: 1.4;
+    }
+
+    /* ── Table Card ── */
+    .dash-table-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 26px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 6px 24px rgba(0,0,0,0.03);
+        border: 1px solid rgba(241,245,249,0.8);
+    }
+    .dash-table-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .dash-table-title i {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: #eef4ff;
+        color: #0d6efd;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+
+    .dash-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .dash-table thead th {
+        background: #f8fafc;
+        border: none;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 13px 16px;
+        white-space: nowrap;
+    }
+    .dash-table thead th:first-child { border-radius: 12px 0 0 12px; }
+    .dash-table thead th:last-child { border-radius: 0 12px 12px 0; }
+    .dash-table tbody td {
+        font-size: 0.86rem;
+        color: #334155;
+        padding: 15px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+    .dash-table tbody tr {
+        transition: background 0.2s ease;
+    }
+    .dash-table tbody tr:hover {
+        background: #f8faff;
+    }
+    .dash-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* ── Badges ── */
+    .dash-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 14px;
+        border-radius: 50px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+    }
+    .dash-badge::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .dash-badge-menunggu {
+        background: #fffbeb;
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+    .dash-badge-menunggu::before { background: #f59e0b; }
+    .dash-badge-disetujui {
+        background: #eff6ff;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+    .dash-badge-disetujui::before { background: #0d6efd; }
+    .dash-badge-ditolak {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+    .dash-badge-ditolak::before { background: #ef4444; }
+    .dash-badge-dikembalikan {
+        background: #f0fdf4;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+    .dash-badge-dikembalikan::before { background: #10b981; }
+
+    /* ── Action Buttons ── */
+    .dash-btn-action {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        text-decoration: none;
+        color: #fff;
+    }
+    .dash-btn-action:hover {
+        transform: translateY(-2px);
+        color: #fff;
+    }
+    .dash-btn-approve {
+        background: linear-gradient(135deg, #10b981, #059669);
+        box-shadow: 0 2px 10px rgba(16,185,129,0.3);
+    }
+    .dash-btn-approve:hover { box-shadow: 0 4px 16px rgba(16,185,129,0.4); }
+    .dash-btn-reject {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        box-shadow: 0 2px 10px rgba(239,68,68,0.3);
+    }
+    .dash-btn-reject:hover { box-shadow: 0 4px 16px rgba(239,68,68,0.4); }
+    .dash-btn-return {
+        background: linear-gradient(135deg, #0d6efd, #2563eb);
+        box-shadow: 0 2px 10px rgba(13,110,253,0.3);
+    }
+    .dash-btn-return:hover { box-shadow: 0 4px 16px rgba(13,110,253,0.4); }
+
+    /* ── Denda Alert ── */
+    .dash-denda-alert {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+        color: #fff;
+        border-radius: 18px;
+        padding: 24px 28px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+    .dash-denda-alert::before {
+        content: '';
+        position: absolute;
+        top: -40%;
+        right: -5%;
+        width: 220px;
+        height: 220px;
+        background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    .dash-denda-alert h6 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .dash-denda-alert p {
+        font-size: 0.85rem;
+        opacity: 0.9;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+        line-height: 1.6;
+    }
+    .dash-denda-icon {
+        font-size: 52px;
+        opacity: 0.2;
+        position: relative;
+        z-index: 1;
+        animation: pulseWarning 2s ease-in-out infinite;
+        flex-shrink: 0;
+    }
+
+    /* ── Role Card (Kepala Lab) ── */
+    .dash-role-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 32px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 6px 24px rgba(0,0,0,0.03);
+        border: 1px solid rgba(241,245,249,0.8);
+        margin-bottom: 24px;
+    }
+    .dash-role-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+    .dash-role-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #eef4ff, #dbeafe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: #0d6efd;
+        flex-shrink: 0;
+    }
+    .dash-role-header h6 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+    .dash-role-header p {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    /* ── Empty State ── */
+    .dash-empty {
+        text-align: center;
+        padding: 48px 20px;
+        color: #94a3b8;
+    }
+    .dash-empty i {
+        font-size: 40px;
+        margin-bottom: 12px;
+        opacity: 0.4;
+        display: block;
+    }
+    .dash-empty span {
+        font-size: 0.88rem;
+        font-weight: 500;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 767px) {
+        .dash-welcome { padding: 22px 24px; }
+        .dash-welcome h4 { font-size: 1.1rem; }
+        .dash-stat-card { padding: 18px 20px; }
+        .dash-stat-number { font-size: 1.35rem; }
+        .dash-stat-bg-icon { display: none; }
+        .dash-chart-card,
+        .dash-table-card { padding: 20px; }
+        .dash-denda-alert { flex-direction: column; text-align: center; }
+        .dash-denda-icon { font-size: 40px; }
+        .dash-table { font-size: 0.82rem; }
+        .dash-table thead th,
+        .dash-table tbody td { padding: 12px 10px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% if session['role'] == 'admin' %}
+
+<!-- Welcome Bar -->
+<div class="dash-welcome dash-anim">
+    <h4 id="dashGreeting">Selamat Datang, Admin</h4>
+    <p id="dashDate">Memuat tanggal...</p>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="dash-stat-card dash-stat-blue dash-anim dash-d1">
+            <div class="dash-stat-icon"><i class="fas fa-tools"></i></div>
+            <div>
+                <div class="dash-stat-number">{{ total_alat }}</div>
+                <div class="dash-stat-label">Total Alat Lab</div>
+            </div>
+            <div class="dash-stat-bg-icon"><i class="fas fa-tools"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="dash-stat-card dash-stat-amber dash-anim dash-d2">
+            <div class="dash-stat-icon"><i class="fas fa-clock"></i></div>
+            <div>
+                <div class="dash-stat-number">{{ menunggu }}</div>
+                <div class="dash-stat-label">Menunggu Persetujuan</div>
+            </div>
+            <div class="dash-stat-bg-icon"><i class="fas fa-clock"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="dash-stat-card dash-stat-green dash-anim dash-d3">
+            <div class="dash-stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div>
+                <div class="dash-stat-number">{{ disetujui }}</div>
+                <div class="dash-stat-label">Sedang Dipinjam</div>
+            </div>
+            <div class="dash-stat-bg-icon"><i class="fas fa-check-circle"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="dash-stat-card dash-stat-red dash-anim dash-d4">
+            <div class="dash-stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div>
+                <div class="dash-stat-number">{{ 'Rp {:,.0f}'.format(total_denda) }}</div>
+                <div class="dash-stat-label">Total Denda</div>
+            </div>
+            <div class="dash-stat-bg-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="dash-chart-card dash-anim dash-d5">
+            <div class="dash-chart-title">
+                <i class="fas fa-chart-bar icon-blue"></i>
+                Statistik Peminjaman
+            </div>
+            <canvas id="chartStatus" height="210"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="dash-chart-card dash-anim dash-d5">
+            <div class="dash-chart-title">
+                <i class="fas fa-chart-pie icon-amber"></i>
+                Kondisi Alat
+            </div>
+            <canvas id="chartKondisi" height="210"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+    <div class="col-lg col-md-3 col-6">
+        <a href="/alat" class="dash-quick-action dash-anim dash-d6">
+            <i class="fas fa-plus-circle text-primary"></i>
+            <span>Tambah Alat</span>
+        </a>
+    </div>
+    <div class="col-lg col-md-3 col-6">
+        <a href="/peminjaman" class="dash-quick-action dash-anim dash-d6">
+            <i class="fas fa-check-double text-success"></i>
+            <span>Setujui Pinjaman</span>
+        </a>
+    </div>
+    <div class="col-lg col-md-3 col-6">
+        <a href="/peminjaman" class="dash-quick-action dash-anim dash-d6">
+            <i class="fas fa-undo text-info"></i>
+            <span>Proses Pengembalian</span>
+        </a>
+    </div>
+    <div class="col-lg col-md-3 col-6">
+        <a href="/cetak_laporan" class="dash-quick-action dash-anim dash-d6">
+            <i class="fas fa-file-pdf text-danger"></i>
+            <span>Cetak PDF</span>
+        </a>
+    </div>
+    <div class="col-lg col-md-3 col-6">
+        <a href="/cetak_excel" class="dash-quick-action dash-anim dash-d6">
+            <i class="fas fa-file-excel text-success"></i>
+            <span>Cetak Excel</span>
+        </a>
+    </div>
+</div>
+
+<!-- Recent Table -->
+<div class="dash-table-card dash-anim dash-d7">
+    <div class="dash-table-title">
+        <i class="fas fa-list"></i>
+        Peminjaman Terbaru
+    </div>
+    <div class="table-responsive">
+        <table class="dash-table">
+            <thead>
+                <tr>
+                    <th>Peminjam</th>
+                    <th>Alat</th>
+                    <th>Tgl Pinjam</th>
+                    <th>Tgl Kembali</th>
+                    <th>Status</th>
+                    <th>Denda</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in recent_peminjaman %}
+                <tr>
+                    <td><strong>{{ p[1] }}</strong></td>
+                    <td>{{ p[5] }} <span style="color:#94a3b8; font-size:0.8rem;">(x{{ p[6] }})</span></td>
+                    <td>{{ p[2] }}</td>
+                    <td>{{ p[3] }}</td>
+                    <td><span class="dash-badge dash-badge-{{ p[4].lower() }}">{{ p[4] }}</span></td>
+                    <td>{{ 'Rp {:,.0f}'.format(p[7]) if p[7] else 'Rp 0' }}</td>
+                    <td>
+                        {% if p[4] == 'Menunggu' %}
+                        <a href="/setujui/{{ p[0] }}" class="dash-btn-action dash-btn-approve me-1" title="Setujui" onclick="return confirm('Setujui peminjaman ini?')"><i class="fas fa-check"></i></a>
+                        <a href="/tolak/{{ p[0] }}" class="dash-btn-action dash-btn-reject" title="Tolak" onclick="return confirm('Tolak peminjaman ini?')"><i class="fas fa-times"></i></a>
+                        {% elif p[4] == 'Disetujui' %}
+                        <a href="/kembalikan/{{ p[0] }}" class="dash-btn-action dash-btn-return" title="Proses Pengembalian" onclick="return confirm('Proses pengembalian ini?')"><i class="fas fa-undo"></i></a>
+                        {% else %}
+                        <span style="color:#cbd5e1; font-size:0.85rem;">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">
+                        <div class="dash-empty">
+                            <i class="fas fa-inbox"></i>
+                            <span>Belum ada data peminjaman</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% elif session['role'] == 'kepala_lab' %}
+
+<!-- Welcome Bar -->
+<div class="dash-welcome dash-anim">
+    <h4 id="dashGreeting">Selamat Datang, Kepala Lab</h4>
+    <p id="dashDate">Memuat tanggal...</p>
+</div>
+
+<!-- Role Info Card -->
+<div class="dash-role-card dash-anim dash-d2">
+    <div class="dash-role-header">
+        <div class="dash-role-icon">
+            <i class="fas fa-print"></i>
+        </div>
+        <div>
+            <h6>Cetak Laporan Laboratorium</h6>
+            <p>Sebagai Kepala Laboratorium, Anda memiliki akses penuh untuk mengunduh dan mencetak seluruh data laporan peminjaman alat laboratorium.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-3 col-6">
+            <a href="/cetak_laporan" class="dash-quick-action dash-anim dash-d3">
+                <i class="fas fa-file-pdf text-danger"></i>
+                <span>Cetak Laporan (PDF)</span>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a href="/cetak_excel" class="dash-quick-action dash-anim dash-d3">
+                <i class="fas fa-file-excel text-success"></i>
+                <span>Cetak Laporan (Excel)</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+{% elif session['role'] == 'mahasiswa' %}
+
+<!-- Welcome Bar -->
+<div class="dash-welcome dash-anim">
+    <h4 id="dashGreeting">Selamat Datang, Mahasiswa</h4>
+    <p id="dashDate">Memuat tanggal...</p>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4 col-sm-6">
+        <div class="dash-stat-card dash-stat-amber dash-anim dash-d1">
+            <div class="dash-stat-icon"><i class="fas fa-hourglass-half"></i></div>
+            <div>
+                <div class="dash-stat-number">{{ my_menunggu }}</div>
+                <div class="dash-stat-label">Menunggu Persetujuan</div>
+            </div>
+            <div class="dash-stat-bg-icon"><i class="fas fa-hourglass-half"></i></div>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <div class="dash-stat-card dash-stat-blue dash-anim dash-d2">
+            <div class="dash-stat-icon"><i class="fas fa-hand-holding"></i></div>
+            <div>
+                <div class="dash-stat-number">{{ my_dipinjam }}</div>
+                <div class="dash-stat-label">Sedang Saya Pinjam</div>
+            </div>
+            <div class="dash-stat-bg-icon"><i class="fas fa-hand-holding"></i></div>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-12">
+        <div class="dash-stat-card dash-stat-red dash-anim dash-d3">
+            <div class="dash-stat-icon"><i class="fas fa-wallet"></i></div>
+            <div>
+                <div class="dash-stat-number">{{ 'Rp {:,.0f}'.format(my_denda) if my_denda else 'Rp 0' }}</div>
+                <div class="dash-stat-label">Denda Saya</div>
+            </div>
+            <div class="dash-stat-bg-icon"><i class="fas fa-wallet"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Denda Alert -->
+{% if my_denda and my_denda > 0 %}
+<div class="dash-denda-alert dash-anim dash-d4">
+    <div>
+        <h6><i class="fas fa-exclamation-triangle"></i> Anda Memiliki Tunggakan Denda!</h6>
+        <p>Silakan lunasi denda <strong>Rp {{ '{:,.0f}'.format(my_denda) }}</strong> ke bagian laboratorium untuk melanjutkan peminjaman.</p>
+    </div>
+    <i class="fas fa-exclamation-triangle dash-denda-icon"></i>
+</div>
+{% endif %}
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <a href="/katalog" class="dash-quick-action dash-anim dash-d5">
+            <i class="fas fa-book-open text-warning"></i>
+            <span>Lihat Katalog</span>
+        </a>
+    </div>
+    <div class="col-md-3 col-6">
+        <a href="/peminjaman" class="dash-quick-action dash-anim dash-d5">
+            <i class="fas fa-plus-circle text-primary"></i>
+            <span>Ajukan Peminjaman</span>
+        </a>
+    </div>
+    <div class="col-md-3 col-6">
+        <a href="/laporan" class="dash-quick-action dash-anim dash-d5">
+            <i class="fas fa-history text-info"></i>
+            <span>Lihat Riwayat</span>
+        </a>
+    </div>
+    <div class="col-md-3 col-6">
+        <a href="/cetak_laporan" class="dash-quick-action dash-anim dash-d5">
+            <i class="fas fa-download text-success"></i>
+            <span>Unduh Bukti</span>
+        </a>
+    </div>
+</div>
+
+<!-- My Peminjaman Table -->
+<div class="dash-table-card dash-anim dash-d6">
+    <div class="dash-table-title">
+        <i class="fas fa-hand-holding"></i>
+        Peminjaman Saya
+    </div>
+    <div class="table-responsive">
+        <table class="dash-table">
+            <thead>
+                <tr>
+                    <th>Alat</th>
+                    <th>Jumlah</th>
+                    <th>Tgl Pinjam</th>
+                    <th>Tgl Kembali</th>
+                    <th>Status</th>
+                    <th>Denda</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in my_peminjaman %}
+                <tr>
+                    <td><strong>{{ p[5] }}</strong></td>
+                    <td class="text-center">{{ p[6] }}</td>
+                    <td>{{ p[2] }}</td>
+                    <td>{{ p[3] }}</td>
+                    <td><span class="dash-badge dash-badge-{{ p[4].lower() }}">{{ p[4] }}</span></td>
+                    <td class="{% if p[7] and p[7] > 0 %}fw-bold" style="color:#ef4444{% endif %}">{{ 'Rp {:,.0f}'.format(p[7]) if p[7] else 'Rp 0' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">
+                        <div class="dash-empty">
+                            <i class="fas fa-inbox"></i>
+                            <span>Belum ada riwayat peminjaman</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // ── Welcome Bar: Greeting & Date ──
+    (function() {
+        var now = new Date();
+        var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        var dateEl = document.getElementById('dashDate');
+        if (dateEl) dateEl.textContent = now.toLocaleDateString('id-ID', options);
+
+        var hour = now.getHours();
+        var greeting = 'Selamat Malam';
+        if (hour >= 5 && hour < 11) greeting = 'Selamat Pagi';
+        else if (hour >= 11 && hour < 15) greeting = 'Selamat Siang';
+        else if (hour >= 15 && hour < 18) greeting = 'Selamat Sore';
+
+        var greetEl = document.getElementById('dashGreeting');
+        if (greetEl) {
+            var base = greetEl.textContent.split(',').pop().trim();
+            greetEl.textContent = greeting + ', ' + base;
+        }
+    })();
+</script>
+
+{% if session['role'] == 'admin' %}
+<script>
+    // ── Chart.js Global Defaults ──
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+
+    // ── Bar Chart: Statistik Peminjaman ──
+    var ctxStatus = document.getElementById('chartStatus').getContext('2d');
+    new Chart(ctxStatus, {
+        type: 'bar',
+        data: {
+            labels: [{% for s in grafik_status %}'{{ s[0] }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Jumlah',
+                data: [{% for s in grafik_status %}{{ s[1] }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: [
+                    'rgba(245, 158, 11, 0.85)',
+                    'rgba(13, 110, 253, 0.85)',
+                    'rgba(239, 68, 68, 0.85)',
+                    'rgba(16, 185, 129, 0.85)'
+                ],
+                hoverBackgroundColor: [
+                    'rgba(245, 158, 11, 1)',
+                    'rgba(13, 110, 253, 1)',
+                    'rgba(239, 68, 68, 1)',
+                    'rgba(16, 185, 129, 1)'
+                ],
+                borderRadius: 10,
+                borderSkipped: false,
+                barPercentage: 0.55,
+                categoryPercentage: 0.7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#0f172a',
+                    titleFont: { weight: '600', size: 13 },
+                    bodyFont: { size: 12 },
+                    padding: 14,
+                    cornerRadius: 10,
+                    displayColors: false,
+                    callbacks: {
+                        label: function(ctx) { return ctx.parsed.y + ' peminjaman'; }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1,
+                        font: { size: 12 },
+                        color: '#94a3b8',
+                        padding: 8
+                    },
+                    grid: { color: '#f1f5f9', drawBorder: false },
+                    border: { display: false }
+                },
+                x: {
+                    ticks: {
+                        font: { size: 12, weight: '500' },
+                        color: '#64748b',
+                        padding: 6
+                    },
+                    grid: { display: false },
+                    border: { display: false }
+                }
+            }
+        }
+    });
+
+    // ── Doughnut Chart: Kondisi Alat ──
+    var ctxKondisi = document.getElementById('chartKondisi').getContext('2d');
+    new Chart(ctxKondisi, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for k in grafik_kondisi %}'{{ k[0] }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                data: [{% for k in grafik_kondisi %}{{ k[1] }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: [
+                    'rgba(16, 185, 129, 0.85)',
+                    'rgba(245, 158, 11, 0.85)',
+                    'rgba(249, 115, 22, 0.85)',
+                    'rgba(239, 68, 68, 0.85)'
+                ],
+                hoverBackgroundColor: [
+                    'rgba(16, 185, 129, 1)',
+                    'rgba(245, 158, 11, 1)',
+                    'rgba(249, 115, 22, 1)',
+                    'rgba(239, 68, 68, 1)'
+                ],
+                borderWidth: 0,
+                spacing: 3,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            cutout: '62%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: { size: 12, weight: '500' },
+                        color: '#475569',
+                        padding: 18,
+                        usePointStyle: true,
+                        pointStyleWidth: 10
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#0f172a',
+                    titleFont: { weight: '600', size: 13 },
+                    bodyFont: { size: 12 },
+                    padding: 14,
+                    cornerRadius: 10,
+                    callbacks: {
+                        label: function(ctx) { return ctx.label + ': ' + ctx.parsed + ' alat'; }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

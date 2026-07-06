@@ -1,0 +1,459 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+
+<style>
+    /* Kustomisasi Wrapper Konten */
+    .peminjaman-wrapper {
+        padding: 30px 0;
+        background-color: #f8f9fa;
+        min-height: calc(100vh - 60px);
+    }
+    
+    /* Desain Card & Formulir */
+    .modern-card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05) !important;
+        background: #ffffff;
+        margin-bottom: 30px;
+        overflow: hidden;
+    }
+    .modern-card .card-header {
+        border: none;
+        padding: 18px 24px;
+        font-weight: 700;
+    }
+    .modern-card .card-body {
+        padding: 24px;
+    }
+    .form-label {
+        font-size: 13px;
+        color: #4b5563;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+    .form-control, .form-select {
+        border-radius: 8px;
+        padding: 10px 14px;
+        border: 1px solid #d1d5db;
+        font-size: 14px;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #3b71ca;
+        box-shadow: 0 0 0 3px rgba(59, 113, 202, 0.15);
+    }
+
+    /* Kustomisasi Komponen Tabel */
+    .table thead th {
+        background-color: #f8f9fa;
+        color: #747d8c;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 14px 10px;
+        border-bottom: 2px solid #e4e7eb;
+    }
+    .table tbody td {
+        padding: 14px 10px;
+        font-size: 14px;
+        color: #2f3542;
+        border-bottom: 1px solid #f1f2f6;
+    }
+
+    /* Kustomisasi Badges Status & Kategori */
+    .badge-status {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 30px;
+        display: inline-flex;
+        align-items: center;
+        letter-spacing: 0.5px;
+    }
+    .status-disetujui { background-color: #dcfce7; color: #15803d; }
+    .status-dipinjam { background-color: #e0f2fe; color: #0369a1; }
+    .status-dikembalikan { background-color: #f1f5f9; color: #475569; }
+    .status-ditolak { background-color: #fee2e2; color: #dc2626; }
+
+    .badge-kat {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 6px;
+    }
+
+    /* Integrasi Visual Select2 */
+    .select2-container--bootstrap-5 .select2-selection {
+        border-radius: 8px !important;
+        min-height: 43px !important;
+        padding: 5px 10px !important;
+        border: 1px solid #d1d5db !important;
+    }
+</style>
+
+<div class="content-wrapper peminjaman-wrapper">
+    <div class="container-fluid px-4">
+
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-white p-2.5 rounded-3 shadow-sm me-3">
+                <i class="fas fa-hand-holding-heart fa-lg text-primary"></i>
+            </div>
+            <h4 class="mb-0 fw-bold text-dark">Peminjaman Alat Laboratorium</h4>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="fas {% if category == 'success' %}fa-check-circle text-success{% else %}fa-exclamation-circle text-danger{% endif %} me-2 fs-5"></i>
+                            <div>{{ message }}</div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if role == 'mahasiswa' %}
+        <div class="card modern-card border-0">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0 fs-6"><i class="fas fa-plus-circle me-2"></i>Ajukan Formulir Peminjaman Baru</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-light border border-dashed text-secondary mb-4">
+                    <i class="fas fa-robot me-2 text-primary"></i><strong>Info Sistem:</strong> Pengajuan peminjaman mandiri ataupun praktikum akan langsung divalidasi secara otomatis.
+                </div>
+                
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Pilih Alat / Instrumen</label>
+                            <select name="id_alat" id="selectCariAlat" class="form-select" required>
+                                <option value="">-- Cari atau Pilih Alat --</option>
+                                {% for a in data_alat %}
+                                <option value="{{ a[0] }}">{{ a[1] }} (Tersedia: {{ a[2] }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Jumlah Unit</label>
+                            <input type="number" name="jumlah" class="form-control" min="1" max="3" value="1" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Tanggal Mulai Pinjam</label>
+                            <input type="date" name="tanggal_pinjam" class="form-control" required id="tglPinjam">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Tanggal Pengembalian</label>
+                            <input type="date" name="tanggal_kembali" class="form-control" required id="tglKembali">
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label class="form-label">Kategori Kegiatan</label>
+                            <select name="kategori_pinjam" class="form-select" required id="kategoriPinjam">
+                                <option value="Pinjam Mandiri">Pinjam Mandiri</option>
+                                <option value="Praktikum">Praktikum</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3" id="boxWaktu" style="display:none;">
+                            <label class="form-label">Jam Batas Kembali</label>
+                            <input type="time" name="waktu_kembali" class="form-control" id="inputWaktu">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Tanggal Pengambilan</label>
+                            <input type="date" name="tanggal_ambil" class="form-control" required id="tglAmbil">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Jam Pengambilan</label>
+                            <input type="time" name="jam_ambil" class="form-control" required>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label">Maksud & Keperluan Peminjaman</label>
+                            <input type="text" name="keperluan" class="form-control" required placeholder="Contoh: Praktikum Mata Kuliah Mikrobiologi / Penelitian Skripsi">
+                        </div>
+                        
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-primary px-4 py-2 rounded-3 font-semibold shadow-sm">
+                                <i class="fas fa-paper-plane me-2"></i>Kirim Pengajuan
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                <div class="mt-4 pt-3 border-top">
+                    <span class="text-muted small">
+                        <i class="fas fa-info-circle text-warning me-1"></i> 
+                        <strong>Ketentuan Tarif Denda Keterlambatan:</strong> Kategori <b>Praktikum</b> denda Rp 2.000/jam. Kategori <b>Pinjam Mandiri</b> denda Rp 5.000/hari.
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if role in ['admin', 'kepala_lab'] %}
+        <div class="alert alert-warning border-0 shadow-sm d-flex align-items-center mb-4 p-3 rounded-3">
+            <i class="fas fa-camera-retro fs-4 me-3 text-warning"></i>
+            <div>
+                <strong class="d-block text-dark">Petunjuk Verifikasi Lapangan:</strong>
+                <span class="small text-secondary">Pastikan untuk mengambil foto bukti fisik mahasiswa bersama unit alat pada saat penyerahan barang (Ambil) maupun pemulangan barang (Kembali).</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card modern-card border-0">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0 fs-6"><i class="fas fa-list-alt me-2"></i>Log Aktivitas & Riwayat Transaksi</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="text-center">
+                                <th width="4%">No</th>
+                                {% if role in ['admin', 'kepala_lab'] %}<th width="12%" class="text-start">Nama Mahasiswa</th>{% endif %}
+                                <th class="text-start">Alat Laboratorium</th>
+                                <th width="6%">Jumlah</th>
+                                <th width="12%">Kategori</th>
+                                <th width="14%">Rencana Pengambilan</th>
+                                <th width="12%">Status Berkas</th>
+                                <th width="10%">Denda</th>
+                                <th width="15%">Aksi Layanan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in data_peminjaman %}
+                            <tr class="text-center">
+                                <td class="text-muted fw-semibold">{{ loop.index }}</td>
+                                {% if role in ['admin', 'kepala_lab'] %}
+                                    <td class="text-start fw-semibold text-dark">{{ p[1] }}</td>
+                                {% endif %}
+                                <td class="text-start fw-medium text-dark">{{ p[5] }}</td>
+                                <td><span class="badge bg-light text-dark border px-2 py-1">{{ p[6] }} Unit</span></td>
+                                <td>
+                                    {% if p[13] == 'Praktikum' %}
+                                        <span class="badge bg-purple badge-kat text-white" style="background-color:#6f42c1;">{{ p[13] }}</span>
+                                        <div class="text-muted" style="font-size: 11px; margin-top:2px;">Batas: {{ p[14] }}</div>
+                                    {% else %}
+                                        <span class="badge bg-secondary badge-kat">{{ p[13] }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="fw-semibold text-secondary">
+                                        {% if p[9] %}{{ p[9] }} <span class="text-muted">/</span> {{ p[10] if p[10] else '' }}{% else %}-{% endif %}
+                                    </small>
+                                </td>
+                                <td>
+                                    {% if p[4] == 'Disetujui' %}
+                                        <span class="badge-status status-disetujui"><i class="fas fa-calendar-check me-1"></i>Disetujui</span>
+                                    {% elif p[4] == 'Dipinjam' %}
+                                        <span class="badge-status status-dipinjam"><i class="fas fa-exchange-alt me-1"></i>Dipinjam</span>
+                                    {% elif p[4] == 'Dikembalikan' %}
+                                        <span class="badge-status status-dikembalikan"><i class="fas fa-archive me-1"></i>Selesai</span>
+                                    {% else %}
+                                        <span class="badge-status status-ditolak"><i class="fas fa-ban me-1"></i>{{ p[4] }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if p[7] and p[7] > 0 %}
+                                        <span class="text-danger fw-bold">Rp {{ "{:,.0f}".format(p[7]) }}</span>
+                                    {% else %}
+                                        <span class="text-success small fw-semibold">Rp 0</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if p[4] == 'Disetujui' %}
+                                        <a href="/cetak_struk/{{ p[0] }}" class="btn btn-outline-success btn-sm w-100 mb-1 rounded-2" target="_blank">
+                                            <i class="fas fa-print me-1"></i>Struk Pengambilan
+                                        </a>
+                                        {% if role in ['admin', 'kepala_lab'] %}
+                                        <button type="button" class="btn btn-primary btn-sm w-100 rounded-2 mt-1" data-bs-toggle="modal" data-bs-target="#modalAmbil{{ p[0] }}">
+                                            <i class="fas fa-camera me-1"></i>Konfirmasi Ambil
+                                        </button>
+                                        {% endif %}
+                                    {% elif p[4] == 'Dipinjam' %}
+                                        {% if role in ['admin', 'kepala_lab'] %}
+                                        <button type="button" class="btn btn-warning btn-sm w-100 rounded-2" data-bs-toggle="modal" data-bs-target="#modalKembali{{ p[0] }}">
+                                            <i class="fas fa-camera me-1"></i>Konfirmasi Kembali
+                                        </button>
+                                        {% else %}
+                                        <span class="text-primary small fst-italic fw-medium"><i class="fas fa-spinner fa-spin me-1"></i>Barang di Tangan</span>
+                                        {% endif %}
+                                    {% elif p[4] == 'Dikembalikan' %}
+                                        <a href="/cetak_nota/{{ p[0] }}" class="btn btn-outline-info btn-sm w-100 mb-1 rounded-2" target="_blank">
+                                            <i class="fas fa-file-invoice me-1"></i>Nota Pengembalian
+                                        </a>
+                                        <button type="button" class="btn btn-light border btn-sm w-100 text-secondary rounded-2 mt-1" data-bs-toggle="modal" data-bs-target="#modalBukti{{ p[0] }}">
+                                            <i class="fas fa-images me-1"></i>Lihat Bukti Foto
+                                        </button>
+                                    {% else %}
+                                        <span class="text-muted small fst-italic">Tidak ada aksi</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-5">
+                                    <i class="fas fa-inbox fa-3x mb-3 opacity-25 d-block"></i>
+                                    <span>Belum ada rekaman riwayat log peminjaman alat saat ini.</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% for p in data_peminjaman %}
+    {% if p[4] == 'Disetujui' and role in ['admin', 'kepala_lab'] %}
+    <div class="modal fade" id="modalAmbil{{ p[0] }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header bg-primary text-white border-0 py-3">
+                    <h6 class="modal-title fw-bold"><i class="fas fa-camera me-2"></i>Kamera Verifikasi Serah Terima Alat</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" action="/verifikasi_ambil/{{ p[0] }}" enctype="multipart/form-data">
+                    <div class="modal-body p-4">
+                        <div class="p-3 bg-light rounded-3 mb-3 text-secondary small">
+                            Alat: <strong class="text-dark">{{ p[5] }}</strong><br>Jumlah Kuantitas: <strong class="text-dark">{{ p[6] }} Unit</strong>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Unggah Dokumentasi Pengambilan <span class="text-danger">*</span></label>
+                            <input type="file" name="foto_ambil" class="form-control" accept="image/*" required>
+                            <span class="text-muted d-block mt-2" style="font-size:11px;">* Potret wajah mahasiswa yang bersangkutan beserta instrumen yang diserahterimakan.</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 bg-light py-3">
+                        <button type="button" class="btn btn-secondary border-0 opacity-75 rounded-2 px-3" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary rounded-2 px-3"><i class="fas fa-check me-1"></i>Verifikasi & Validasi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if p[4] == 'Dipinjam' and role in ['admin', 'kepala_lab'] %}
+    <div class="modal fade" id="modalKembali{{ p[0] }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header bg-warning text-dark border-0 py-3">
+                    <h6 class="modal-title fw-bold"><i class="fas fa-camera me-2"></i>Kamera Verifikasi Pemulangan Alat</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" action="/verifikasi_kembali/{{ p[0] }}" enctype="multipart/form-data">
+                    <div class="modal-body p-4">
+                        <div class="p-3 bg-light rounded-3 mb-3 text-secondary small">
+                            Alat: <strong class="text-dark">{{ p[5] }}</strong><br>Jumlah Kuantitas: <strong class="text-dark">{{ p[6] }} Unit</strong>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Unggah Dokumentasi Pengembalian <span class="text-danger">*</span></label>
+                            <input type="file" name="foto_kembali" class="form-control" accept="image/*" required>
+                            <span class="text-muted d-block mt-2" style="font-size:11px;">* Potret kondisi kelayakan fisik instrumen laboratorium yang dikembalikan oleh mahasiswa.</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 bg-light py-3">
+                        <button type="button" class="btn btn-secondary border-0 opacity-75 rounded-2 px-3" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-warning fw-semibold text-dark rounded-2 px-3"><i class="fas fa-check me-1"></i>Simpan Pemulangan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if p[4] == 'Dikembalikan' %}
+    <div class="modal fade" id="modalBukti{{ p[0] }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header bg-dark text-white border-0 py-3">
+                    <h6 class="modal-title fw-bold"><i class="fas fa-images me-2"></i>Arsip Foto Berkas Log Transaksi</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6 text-center">
+                            <span class="badge bg-primary px-3 py-1.5 mb-3 rounded-2 fw-medium">Dokumentasi Serah Terima</span>
+                            <div class="p-2 border rounded-3 bg-light">
+                                {% if p[11] %}
+                                <img src="{{ url_for('static', filename='uploads/' + p[11]) }}" class="img-fluid rounded-2 shadow-sm" style="max-height: 280px; width: 100%; object-fit: cover;">
+                                {% else %}
+                                <div class="py-5 text-muted small"><i class="fas fa-image fa-2x d-block mb-2 opacity-25"></i>Tanpa Dokumentasi</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-center">
+                            <span class="badge bg-warning text-dark px-3 py-1.5 mb-3 rounded-2 fw-medium">Dokumentasi Pemulangan</span>
+                            <div class="p-2 border rounded-3 bg-light">
+                                {% if p[12] %}
+                                <img src="{{ url_for('static', filename='uploads/' + p[12]) }}" class="img-fluid rounded-2 shadow-sm" style="max-height: 280px; width: 100%; object-fit: cover;">
+                                {% else %}
+                                <div class="py-5 text-muted small"><i class="fas fa-image fa-2x d-block mb-2 opacity-25"></i>Tanpa Dokumentasi</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endfor %}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Logika pengisian tanggal default otomatis
+        var today = new Date().toISOString().split('T')[0];
+        var tglPinjam = document.getElementById('tglPinjam');
+        var tglKembali = document.getElementById('tglKembali');
+        var tglAmbil = document.getElementById('tglAmbil');
+        
+        if (tglPinjam) tglPinjam.value = today;
+        if (tglKembali) {
+            var tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 3);
+            tglKembali.value = tomorrow.toISOString().split('T')[0];
+        }
+        if (tglAmbil) tglAmbil.value = today;
+
+        // Kontrol penampung parameter jam batas dinamis (Kategori Praktikum)
+        var kategoriPinjam = document.getElementById('kategoriPinjam');
+        var boxWaktu = document.getElementById('boxWaktu');
+        
+        if (kategoriPinjam && boxWaktu) {
+            kategoriPinjam.addEventListener('change', function() {
+                if (this.value === 'Praktikum') {
+                    boxWaktu.style.display = 'block';
+                    document.getElementById('inputWaktu').setAttribute('required', 'required');
+                } else {
+                    boxWaktu.style.display = 'none';
+                    document.getElementById('inputWaktu').removeAttribute('required');
+                }
+            });
+        }
+    });
+
+    // Inisialisasi komponen Select2 Pencarian Multi-Kata
+    $(document).ready(function() {
+        $('#selectCariAlat').select2({
+            theme: 'bootstrap-5',
+            placeholder: '-- Cari atau Pilih Alat --',
+            allowClear: true,
+            width: '100%'
+        });
+    });
+</script>
+{% endblock %}

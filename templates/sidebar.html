@@ -1,0 +1,625 @@
+<div class="sim-sidebar" id="simSidebar">
+    
+    <!-- Logo -->
+    <div class="sim-sidebar-logo">
+        <a href="/dashboard" class="sim-logo-link">
+            <div class="sim-logo-icon">
+                <i class="fas fa-flask"></i>
+            </div>
+            <div class="sim-logo-text">
+                <span class="sim-logo-name">SIMILAB</span>
+                <span class="sim-logo-sub"></span>
+            </div>
+        </a>
+    </div>
+
+    <!-- Mini Illustration -->
+    <div class="sim-sidebar-illustration">
+        <svg viewBox="0 0 230 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Monitor -->
+            <rect x="10" y="18" width="62" height="44" rx="5" fill="#eef4ff" stroke="#dbeafe" stroke-width="1.5"/>
+            <rect x="15" y="23" width="52" height="30" rx="3" fill="#fff"/>
+            <!-- Screen bars -->
+            <rect x="20" y="29" width="22" height="3" rx="1.5" fill="#0d6efd" opacity="0.6"/>
+            <rect x="20" y="35" width="36" height="2" rx="1" fill="#e2e8f0"/>
+            <rect x="20" y="40" width="28" height="2" rx="1" fill="#e2e8f0"/>
+            <!-- Mini chart on screen -->
+            <rect x="20" y="46" width="5" height="5" rx="1" fill="#0d6efd" opacity="0.25"/>
+            <rect x="27" y="44" width="5" height="7" rx="1" fill="#0d6efd" opacity="0.4"/>
+            <rect x="34" y="42" width="5" height="9" rx="1" fill="#0d6efd" opacity="0.6"/>
+            <rect x="41" y="40" width="5" height="11" rx="1" fill="#0d6efd" opacity="0.8"/>
+            <rect x="48" y="43" width="5" height="8" rx="1" fill="#0d6efd" opacity="0.5"/>
+            <!-- Monitor stand -->
+            <rect x="33" y="62" width="16" height="6" rx="1" fill="#e2e8f0"/>
+            <rect x="27" y="67" width="28" height="4" rx="2" fill="#e2e8f0"/>
+
+            <!-- Server Rack -->
+            <rect x="84" y="22" width="38" height="48" rx="4" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+            <rect x="89" y="28" width="28" height="8" rx="2" fill="#f8fafc"/>
+            <circle cx="112" cy="32" r="2" fill="#10b981"/>
+            <rect x="89" y="39" width="28" height="8" rx="2" fill="#f8fafc"/>
+            <circle cx="112" cy="43" r="2" fill="#0d6efd"/>
+            <rect x="89" y="50" width="28" height="8" rx="2" fill="#f8fafc"/>
+            <circle cx="112" cy="54" r="2" fill="#10b981"/>
+            <rect x="89" y="61" width="28" height="6" rx="2" fill="#f8fafc"/>
+
+            <!-- Connection dots -->
+            <circle cx="78" cy="38" r="1.5" fill="#0d6efd" opacity="0.3"/>
+            <circle cx="80" cy="48" r="1" fill="#0d6efd" opacity="0.2"/>
+            <line x1="72" y1="40" x2="84" y2="35" stroke="#0d6efd" stroke-width="0.8" stroke-dasharray="2 2" opacity="0.3"/>
+            <line x1="72" y1="50" x2="84" y2="50" stroke="#0d6efd" stroke-width="0.8" stroke-dasharray="2 2" opacity="0.3"/>
+
+            <!-- Beaker -->
+            <path d="M132 32 L132 60 Q132 68 140 68 L154 68 Q162 68 162 60 L162 32" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
+            <line x1="129" y1="32" x2="165" y2="32" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M135 46 L159 46 L159 60 Q159 65 154 65 L140 65 Q135 65 135 60 Z" fill="#0d6efd" opacity="0.12"/>
+            <ellipse cx="147" cy="46" rx="12" ry="3" fill="#0d6efd" opacity="0.15"/>
+            <circle cx="143" cy="54" r="1.5" fill="#0d6efd" opacity="0.2"/>
+            <circle cx="150" cy="58" r="1" fill="#0d6efd" opacity="0.15"/>
+
+            <!-- Microscope -->
+            <rect x="178" y="42" width="5" height="24" rx="2" fill="#94a3b8"/>
+            <rect x="174" y="64" width="13" height="5" rx="2.5" fill="#94a3b8"/>
+            <circle cx="180.5" cy="46" r="8" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
+            <circle cx="180.5" cy="46" r="3" fill="#0d6efd" opacity="0.15" stroke="#0d6efd" stroke-width="0.8"/>
+            <path d="M175" y1="55" d="M175 55 Q180.5 62 186 55" stroke="#94a3b8" stroke-width="1.2" fill="none"/>
+            <rect x="177.5" y="61" width="6" height="2.5" rx="1" fill="#94a3b8"/>
+
+            <!-- Network lines bottom -->
+            <path d="M20 82 L50 82 L50 78" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round"/>
+            <circle cx="50" cy="77" r="1.5" fill="#e2e8f0"/>
+            <path d="M90 82 L120 82 L120 76" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round"/>
+            <circle cx="120" cy="75" r="1.5" fill="#e2e8f0"/>
+            <path d="M150 82 L175 82 L175 78" stroke="#e2e8f0" stroke-width="1" stroke-linecap="round"/>
+            <circle cx="175" cy="77" r="1.5" fill="#e2e8f0"/>
+
+            <!-- Floating particles -->
+            <circle cx="200" cy="25" r="2" fill="#0d6efd" opacity="0.08"/>
+            <circle cx="210" cy="65" r="1.5" fill="#3b82f6" opacity="0.06"/>
+            <circle cx="5" cy="70" r="1.5" fill="#0d6efd" opacity="0.06"/>
+        </svg>
+    </div>
+
+    <!-- Menu -->
+    <nav class="sim-sidebar-nav">
+        <div class="sim-nav-group">
+            <span class="sim-nav-label">Menu Utama</span>
+            <a href="/dashboard" class="sim-nav-item {% if request.path == '/dashboard' %}active{% endif %}">
+                <span class="sim-nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </span>
+                <span class="sim-nav-text">Dashboard</span>
+            </a>
+
+            {% if session['role'] == 'admin' %}
+            <a href="/alat" class="sim-nav-item {% if '/alat' in request.path and request.path != '/alat/' %}active{% endif %}">
+                <span class="sim-nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                </span>
+                <span class="sim-nav-text">Kelola Alat</span>
+            </a>
+            <a href="/peminjaman" class="sim-nav-item {% if '/peminjaman' in request.path %}active{% endif %}">
+                <span class="sim-nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                </span>
+                <span class="sim-nav-text">Kelola Peminjaman</span>
+                {% if jumlah_notif > 0 %}
+                <span class="sim-nav-badge">{{ jumlah_notif }}</span>
+                {% endif %}
+            </a>
+            <a href="/inventaris" class="sim-nav-item {% if request.path == '/inventaris' %}active{% endif %}">
+                <span class="sim-nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                </span>
+                <span class="sim-nav-text">Inventaris</span>
+            </a>
+
+            {% elif session['role'] == 'kepala_lab' %}
+
+            {% else %}
+            <a href="/alat" class="sim-nav-item {% if request.path == '/alat' %}active{% endif %}">
+                <span class="sim-nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                </span>
+                <span class="sim-nav-text">Katalog Alat</span>
+            </a>
+            <a href="/peminjaman" class="sim-nav-item {% if '/peminjaman' in request.path %}active{% endif %}">
+                <span class="sim-nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                </span>
+                <span class="sim-nav-text">Ajukan Peminjaman</span>
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="sim-nav-group">
+            <span class="sim-nav-label">Laporan</span>
+            <a href="/laporan" class="sim-nav-item {% if request.path == '/laporan' %}active{% endif %}">
+                <span class="sim-nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                </span>
+                <span class="sim-nav-text">
+                    {% if session['role'] == 'mahasiswa' %}Riwayat Saya{% else %}Laporan{% endif %}
+                </span>
+            </a>
+
+            {% if session['role'] != 'mahasiswa' %}
+            <a href="/laporan_harian" class="sim-nav-item sim-nav-sub {% if request.path == '/laporan_harian' %}active{% endif %}">
+                <span class="sim-nav-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+                <span class="sim-nav-text">Laporan Harian</span>
+            </a>
+            {% endif %}
+
+            {% if session['role'] == 'kepala_lab' %}
+            <a href="/cetak_laporan" class="sim-nav-item {% if request.path == '/cetak_laporan' %}active{% endif %}">
+                <span class="sim-nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </span>
+                <span class="sim-nav-text">Cetak Laporan</span>
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="sim-nav-group">
+            <span class="sim-nav-label">Akun</span>
+            <a href="/profil" class="sim-nav-item {% if request.path == '/profil' %}active{% endif %}">
+                <span class="sim-nav-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <span class="sim-nav-text">Profil Saya</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Bottom Illustration -->
+    <div class="sim-sidebar-bottom-art">
+        <svg viewBox="0 0 240 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Keyboard -->
+            <rect x="30" y="30" width="70" height="28" rx="5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+            <rect x="36" y="36" width="8" height="4" rx="1" fill="#e2e8f0"/>
+            <rect x="46" y="36" width="8" height="4" rx="1" fill="#e2e8f0"/>
+            <rect x="56" y="36" width="8" height="4" rx="1" fill="#e2e8f0"/>
+            <rect x="66" y="36" width="8" height="4" rx="1" fill="#e2e8f0"/>
+            <rect x="76" y="36" width="8" height="4" rx="1" fill="#e2e8f0"/>
+            <rect x="86" y="36" width="8" height="4" rx="1" fill="#e2e8f0"/>
+            <rect x="40" y="43" width="40" height="4" rx="1" fill="#e2e8f0"/>
+            <rect x="83" y="43" width="12" height="4" rx="1" fill="#e2e8f0"/>
+            <rect x="38" y="50" width="54" height="3" rx="1" fill="#e2e8f0"/>
+
+            <!-- Mouse -->
+            <rect x="112" y="36" width="18" height="26" rx="9" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+            <line x1="121" y1="36" x2="121" y2="48" stroke="#e2e8f0" stroke-width="0.8"/>
+            <circle cx="121" cy="42" r="2" fill="#e2e8f0"/>
+
+            <!-- CPU chip -->
+            <rect x="148" y="28" width="34" height="34" rx="4" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+            <rect x="154" y="34" width="22" height="22" rx="2" fill="#eef4ff" stroke="#dbeafe" stroke-width="0.8"/>
+            <!-- CPU pins -->
+            <line x1="155" y1="25" x2="155" y2="28" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="163" y1="25" x2="163" y2="28" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="171" y1="25" x2="171" y2="28" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="155" y1="62" x2="155" y2="65" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="163" y1="62" x2="163" y2="65" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="171" y1="62" x2="171" y2="65" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="145" y1="37" x2="148" y2="37" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="145" y1="45" x2="148" y2="45" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="145" y1="53" x2="148" y2="53" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="182" y1="37" x2="185" y2="37" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="182" y1="45" x2="185" y2="45" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="182" y1="53" x2="185" y2="53" stroke="#e2e8f0" stroke-width="1"/>
+            <!-- CPU inner circuit -->
+            <rect x="160" y="40" width="10" height="10" rx="1" fill="#0d6efd" opacity="0.15"/>
+            <line x1="165" y1="40" x2="165" y2="50" stroke="#0d6efd" stroke-width="0.6" opacity="0.2"/>
+            <line x1="160" y1="45" x2="170" y2="45" stroke="#0d6efd" stroke-width="0.6" opacity="0.2"/>
+
+            <!-- Circuit traces -->
+            <path d="M195 45 L210 45 L210 35 L220 35" stroke="#e2e8f0" stroke-width="0.8" stroke-linecap="round"/>
+            <circle cx="220" cy="35" r="2" fill="#0d6efd" opacity="0.1"/>
+            <path d="M195 52 L205 52 L205 60 L215 60" stroke="#e2e8f0" stroke-width="0.8" stroke-linecap="round"/>
+            <circle cx="215" cy="60" r="2" fill="#0d6efd" opacity="0.08"/>
+
+            <!-- Decorative dots -->
+            <circle cx="10" cy="20" r="1.5" fill="#0d6efd" opacity="0.06"/>
+            <circle cx="230" cy="15" r="2" fill="#3b82f6" opacity="0.06"/>
+            <circle cx="5" cy="65" r="1" fill="#0d6efd" opacity="0.05"/>
+            <circle cx="235" cy="70" r="1.5" fill="#3b82f6" opacity="0.05"/>
+        </svg>
+    </div>
+
+    <!-- User Info -->
+    <div class="sim-sidebar-user">
+        <div class="sim-user-avatar">
+            {{ session['nama'][0]|upper }}
+        </div>
+        <div class="sim-user-detail">
+            <span class="sim-user-name">{{ session['nama'] }}</span>
+            <span class="sim-user-role">{{ session['role'].replace('_', ' ').title() }}</span>
+        </div>
+        <a href="/logout" class="sim-btn-logout" title="Logout">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </a>
+    </div>
+</div>
+
+<!-- Mobile Overlay -->
+<div class="sim-sidebar-overlay" id="simSidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- Mobile Toggle Button -->
+<button class="sim-sidebar-toggle" id="simSidebarToggle" onclick="openSidebar()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+</button>
+
+<style>
+    /* ── Sidebar Container ── */
+    .sim-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 270px;
+        height: 100vh;
+        background: #fff;
+        border-right: 1px solid #f1f5f9;
+        display: flex;
+        flex-direction: column;
+        z-index: 1040;
+        transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+        overflow: hidden;
+    }
+
+    /* ── Logo ── */
+    .sim-sidebar-logo {
+        padding: 20px 20px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        flex-shrink: 0;
+    }
+    .sim-logo-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+    }
+    .sim-logo-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #0d6efd 0%, #2563eb 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 17px;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(13,110,253,0.3);
+    }
+    .sim-logo-text {
+        display: flex;
+        flex-direction: column;
+    }
+    .sim-logo-name {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.5px;
+        line-height: 1;
+    }
+    .sim-logo-sub {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.65rem;
+        color: #94a3b8;
+        font-weight: 500;
+        margin-top: 3px;
+        letter-spacing: 0.2px;
+    }
+
+    /* ── Illustration (Top) ── */
+    .sim-sidebar-illustration {
+        padding: 14px 20px 6px;
+        flex-shrink: 0;
+        opacity: 0.7;
+        transition: opacity 0.3s ease;
+    }
+    .sim-sidebar:hover .sim-sidebar-illustration {
+        opacity: 1;
+    }
+    .sim-sidebar-illustration svg {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    /* ── Navigation ── */
+    .sim-sidebar-nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px 12px;
+        scrollbar-width: thin;
+        scrollbar-color: #e2e8f0 transparent;
+    }
+    .sim-sidebar-nav::-webkit-scrollbar { width: 4px; }
+    .sim-sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+    .sim-sidebar-nav::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+
+    /* ── Nav Groups ── */
+    .sim-nav-group { margin-bottom: 4px; }
+    .sim-nav-label {
+        display: block;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.62rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        padding: 14px 14px 7px;
+    }
+
+    /* ── Nav Items ── */
+    .sim-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px 14px;
+        border-radius: 11px;
+        text-decoration: none;
+        color: #475569;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.84rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        position: relative;
+        margin-bottom: 1px;
+    }
+    .sim-nav-item:hover {
+        background: #f0f4ff;
+        color: #0d6efd;
+    }
+    .sim-nav-item.active {
+        background: linear-gradient(135deg, #0d6efd 0%, #2563eb 100%);
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 4px 14px rgba(13,110,253,0.3);
+    }
+
+    /* Sub-menu */
+    .sim-nav-sub { padding-left: 40px; }
+    .sim-nav-sub::before {
+        content: '';
+        position: absolute;
+        left: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        border: 2px solid #cbd5e1;
+        transition: all 0.2s ease;
+    }
+    .sim-nav-sub:hover::before { border-color: #0d6efd; background: #0d6efd; }
+    .sim-nav-sub.active::before { border-color: #fff; background: #fff; }
+
+    /* ── Nav Icon ── */
+    .sim-nav-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+        color: #64748b;
+    }
+    .sim-nav-icon svg {
+        width: 18px;
+        height: 18px;
+        stroke-width: 1.8;
+    }
+    .sim-nav-item:hover .sim-nav-icon {
+        color: #0d6efd;
+        background: rgba(13,110,253,0.08);
+    }
+    .sim-nav-item.active .sim-nav-icon {
+        color: #fff;
+        background: rgba(255,255,255,0.18);
+    }
+
+    /* ── Nav Badge ── */
+    .sim-nav-badge {
+        margin-left: auto;
+        min-width: 21px;
+        height: 21px;
+        padding: 0 6px;
+        border-radius: 50px;
+        background: #ef4444;
+        color: #fff;
+        font-size: 0.68rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        box-shadow: 0 2px 8px rgba(239,68,68,0.4);
+        animation: badgePulse 2s ease-in-out infinite;
+    }
+    @keyframes badgePulse {
+        0%, 100% { box-shadow: 0 2px 8px rgba(239,68,68,0.4); }
+        50% { box-shadow: 0 2px 16px rgba(239,68,68,0.6); }
+    }
+    .sim-nav-item.active .sim-nav-badge {
+        background: #fff;
+        color: #0d6efd;
+        box-shadow: 0 2px 8px rgba(255,255,255,0.3);
+        animation: none;
+    }
+
+    /* ── Bottom Illustration ── */
+    .sim-sidebar-bottom-art {
+        padding: 0 20px 8px;
+        flex-shrink: 0;
+        opacity: 0.4;
+        transition: opacity 0.3s ease;
+    }
+    .sim-sidebar:hover .sim-sidebar-bottom-art {
+        opacity: 0.65;
+    }
+    .sim-sidebar-bottom-art svg {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    /* ── User Info ── */
+    .sim-sidebar-user {
+        padding: 14px 16px;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        flex-shrink: 0;
+        background: #fafbfc;
+    }
+    .sim-user-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #0d6efd 0%, #3b82f6 100%);
+        color: #fff;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .sim-user-detail {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    .sim-user-name {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+    }
+    .sim-user-role {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.65rem;
+        color: #94a3b8;
+        font-weight: 500;
+        text-transform: capitalize;
+    }
+    .sim-btn-logout {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.25s ease;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    .sim-btn-logout:hover {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #ef4444;
+        transform: translateY(-1px);
+    }
+    .sim-btn-logout svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    /* ── Mobile Toggle ── */
+    .sim-sidebar-toggle {
+        display: none;
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 1050;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #334155;
+        font-size: 18px;
+        cursor: pointer;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        transition: all 0.25s ease;
+        align-items: center;
+        justify-content: center;
+    }
+    .sim-sidebar-toggle:hover {
+        background: #0d6efd;
+        color: #fff;
+        border-color: #0d6efd;
+    }
+
+    /* ── Mobile Overlay ── */
+    .sim-sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15,23,42,0.4);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 1035;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    .sim-sidebar-overlay.show {
+        display: block;
+        opacity: 1;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 991px) {
+        .sim-sidebar { transform: translateX(-100%); }
+        .sim-sidebar.open {
+            transform: translateX(0);
+            box-shadow: 8px 0 40px rgba(0,0,0,0.1);
+        }
+        .sim-sidebar-toggle { display: flex; }
+        .sim-sidebar-illustration,
+        .sim-sidebar-bottom-art { display: none; }
+    }
+</style>
+
+<script>
+    function openSidebar() {
+        document.getElementById('simSidebar').classList.add('open');
+        var o = document.getElementById('simSidebarOverlay');
+        o.style.display = 'block';
+        requestAnimationFrame(function() { o.classList.add('show'); });
+        document.body.style.overflow = 'hidden';
+    }
+    function closeSidebar() {
+        document.getElementById('simSidebar').classList.remove('open');
+        var o = document.getElementById('simSidebarOverlay');
+        o.classList.remove('show');
+        setTimeout(function() { o.style.display = 'none'; }, 300);
+        document.body.style.overflow = '';
+    }
+    window.addEventListener('resize', function() {
+        if (window.innerWidth >= 992) closeSidebar();
+    });
+    document.querySelectorAll('.sim-nav-item').forEach(function(l) {
+        l.addEventListener('click', function() {
+            if (window.innerWidth < 992) closeSidebar();
+        });
+    });
+</script>

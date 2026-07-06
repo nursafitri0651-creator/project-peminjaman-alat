@@ -1,0 +1,791 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    /* ── Page Header ── */
+    .alat-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+    .alat-header-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #eef4ff, #dbeafe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #0d6efd;
+        flex-shrink: 0;
+    }
+    .alat-header-text h4 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 2px;
+    }
+    .alat-header-text p {
+        font-size: 0.84rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    /* ── Add Form Card ── */
+    .alat-add-card {
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 8px 30px rgba(0,0,0,0.04);
+        border: 1px solid rgba(241,245,249,0.8);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+    .alat-add-banner {
+        background: linear-gradient(135deg, #0d6efd 0%, #2563eb 50%, #1d4ed8 100%);
+        padding: 22px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        transition: padding 0.3s ease;
+    }
+    .alat-add-banner::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -8%;
+        width: 240px;
+        height: 240px;
+        background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    .alat-add-banner-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: relative;
+        z-index: 1;
+    }
+    .alat-add-banner-left i {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        color: #fff;
+    }
+    .alat-add-banner-left h5 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+    }
+    .alat-add-toggle-icon {
+        color: rgba(255,255,255,0.7);
+        font-size: 14px;
+        position: relative;
+        z-index: 1;
+        transition: transform 0.3s ease;
+    }
+    .alat-add-toggle-icon.rotated {
+        transform: rotate(180deg);
+    }
+    .alat-add-body {
+        padding: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.45s cubic-bezier(.4,0,.2,1), padding 0.35s ease;
+    }
+    .alat-add-body.open {
+        max-height: 400px;
+        padding: 24px 28px;
+    }
+    .alat-form-row {
+        display: grid;
+        grid-template-columns: 2fr 1.2fr 0.8fr 0.8fr 1.2fr auto;
+        gap: 14px;
+        align-items: end;
+    }
+    .alat-form-group label {
+        display: block;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 7px;
+    }
+    .alat-form-group label .req {
+        color: #ef4444;
+    }
+    .alat-input,
+    .alat-select {
+        width: 100%;
+        padding: 11px 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 11px;
+        font-size: 0.85rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+        outline: none;
+        transition: all 0.25s ease;
+    }
+    .alat-input::placeholder { color: #b0bec5; }
+    .alat-input:focus,
+    .alat-select:focus {
+        border-color: #0d6efd;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+    }
+    .alat-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 32px;
+        cursor: pointer;
+    }
+    .alat-file-input {
+        width: 100%;
+        padding: 9px 12px;
+        border: 2px dashed #e2e8f0;
+        border-radius: 11px;
+        font-size: 0.8rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #64748b;
+        background: #f8fafc;
+        outline: none;
+        transition: all 0.25s ease;
+        cursor: pointer;
+    }
+    .alat-file-input::file-selector-button {
+        padding: 5px 12px;
+        border-radius: 7px;
+        border: none;
+        background: linear-gradient(135deg, #0d6efd, #2563eb);
+        color: #fff;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.72rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-right: 8px;
+    }
+    .alat-file-input:focus {
+        border-color: #0d6efd;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+    }
+    .alat-btn-save {
+        height: 44px;
+        padding: 0 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+        border: none;
+        border-radius: 11px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 14px rgba(16,185,129,0.3);
+        white-space: nowrap;
+    }
+    .alat-btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(16,185,129,0.4);
+        color: #fff;
+    }
+    .alat-btn-save svg {
+        width: 16px; height: 16px; stroke: currentColor; fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .alat-input[type="number"]::-webkit-inner-spin-button,
+    .alat-input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none; margin: 0;
+    }
+    .alat-input[type="number"] { -moz-appearance: textfield; }
+
+    /* ── Table Card ── */
+    .alat-table-card {
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 8px 30px rgba(0,0,0,0.04);
+        border: 1px solid rgba(241,245,249,0.8);
+        overflow: hidden;
+    }
+    .alat-table-header {
+        padding: 22px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .alat-table-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+    .alat-table-title i {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #eef4ff, #dbeafe);
+        color: #0d6efd;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+    .alat-filter-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .alat-filter-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #64748b;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .alat-filter-select {
+        padding: 9px 36px 9px 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #334155;
+        background: #f8fafc;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        outline: none;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+    .alat-filter-select:focus {
+        border-color: #0d6efd;
+        background-color: #fff;
+        box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+    }
+
+    /* ── Table ── */
+    .alat-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .alat-table thead th {
+        background: #f8fafc;
+        border: none;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 14px 16px;
+        white-space: nowrap;
+        text-align: center;
+    }
+    .alat-table thead th:first-child { border-radius: 0; }
+    .alat-table thead th:last-child { border-radius: 0; }
+    .alat-table tbody td {
+        font-size: 0.84rem;
+        color: #334155;
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+        text-align: center;
+    }
+    .alat-table tbody tr { transition: background 0.2s ease; }
+    .alat-table tbody tr:hover { background: #f8faff; }
+    .alat-table tbody tr:last-child td { border-bottom: none; }
+    .alat-table .td-name { text-align: left; font-weight: 600; color: #0f172a; }
+    .alat-table .td-baik { color: #059669; font-weight: 700; }
+    .alat-table .td-rusak { color: #ef4444; font-weight: 700; }
+    .alat-table .td-total { font-weight: 700; color: #0f172a; }
+    .alat-table .td-tersedia { font-weight: 700; color: #0d6efd; }
+
+    /* Image thumbnail */
+    .alat-img-wrap {
+        width: 52px;
+        height: 42px;
+        border-radius: 8px;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+    }
+    .alat-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .alat-img-placeholder {
+        color: #cbd5e1;
+        font-size: 0.65rem;
+        font-weight: 500;
+    }
+
+    /* Badges */
+    .alat-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 13px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.1px;
+        white-space: nowrap;
+    }
+    .alat-badge::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .alat-badge-baik {
+        background: #f0fdf4;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+    .alat-badge-baik::before { background: #10b981; }
+    .alat-badge-tidak {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+    .alat-badge-tidak::before { background: #ef4444; }
+    .alat-badge-sebagian {
+        background: #fffbeb;
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+    .alat-badge-sebagian::before { background: #f59e0b; }
+
+    /* Action buttons */
+    .alat-actions {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+    }
+    .alat-btn-act {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        text-decoration: none;
+        color: #fff;
+    }
+    .alat-btn-act:hover {
+        transform: translateY(-2px);
+        color: #fff;
+    }
+    .alat-btn-edit {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        box-shadow: 0 2px 10px rgba(245,158,11,0.3);
+    }
+    .alat-btn-edit:hover { box-shadow: 0 4px 16px rgba(245,158,11,0.4); }
+    .alat-btn-delete {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        box-shadow: 0 2px 10px rgba(239,68,68,0.3);
+    }
+    .alat-btn-delete:hover { box-shadow: 0 4px 16px rgba(239,68,68,0.4); }
+
+    /* Empty state */
+    .alat-empty {
+        text-align: center;
+        padding: 48px 20px;
+        color: #94a3b8;
+    }
+    .alat-empty i {
+        font-size: 36px;
+        margin-bottom: 10px;
+        opacity: 0.35;
+        display: block;
+    }
+    .alat-empty span {
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    /* Stats mini bar */
+    .alat-stats {
+        display: flex;
+        gap: 16px;
+        padding: 16px 28px;
+        border-top: 1px solid #f1f5f9;
+        background: #fafbfc;
+    }
+    .alat-stat-mini {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.78rem;
+        color: #64748b;
+        font-weight: 500;
+    }
+    .alat-stat-mini strong {
+        font-weight: 800;
+        font-size: 1rem;
+    }
+    .alat-stat-mini .stat-blue { color: #0d6efd; }
+    .alat-stat-mini .stat-green { color: #10b981; }
+    .alat-stat-mini .stat-red { color: #ef4444; }
+
+    /* Animations */
+    @keyframes alatFadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .alat-anim { animation: alatFadeUp 0.5s ease forwards; }
+    .alat-d1 { animation-delay: .05s; opacity: 0; }
+    .alat-d2 { animation-delay: .15s; opacity: 0; }
+    .alat-d3 { animation-delay: .25s; opacity: 0; }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+        .alat-form-row {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        .alat-form-row .alat-form-group:nth-child(5),
+        .alat-form-row .alat-form-group:nth-child(6) {
+            grid-column: 1 / -1;
+        }
+        .alat-form-row .alat-form-group:nth-child(5) {
+            max-width: 300px;
+        }
+        .alat-form-row .alat-form-group:nth-child(6) {
+            max-width: 200px;
+        }
+    }
+    @media (max-width: 991px) {
+        .alat-form-row {
+            grid-template-columns: 1fr 1fr;
+        }
+        .alat-table-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .alat-stats {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+    }
+    @media (max-width: 767px) {
+        .alat-form-row {
+            grid-template-columns: 1fr;
+        }
+        .alat-form-row .alat-form-group:nth-child(5),
+        .alat-form-row .alat-form-group:nth-child(6) {
+            max-width: 100%;
+        }
+        .alat-table-header { padding: 16px 20px; }
+        .alat-stats { padding: 14px 20px; }
+        .alat-table thead th,
+        .alat-table tbody td { padding: 10px 10px; font-size: 0.78rem; }
+        .alat-actions { flex-direction: column; align-items: center; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="alat-header alat-anim alat-d1">
+    <div class="alat-header-icon">
+        <i class="fas fa-tools"></i>
+    </div>
+    <div class="alat-header-text">
+        <h4>Kelola Data Alat</h4>
+        <p>Tambah, edit, dan kelola inventaris alat laboratorium</p>
+    </div>
+</div>
+
+<!-- Add Form Card -->
+<div class="alat-add-card alat-anim alat-d2">
+    <div class="alat-add-banner" id="addToggle" onclick="toggleAddForm()">
+        <div class="alat-add-banner-left">
+            <i class="fas fa-plus-circle"></i>
+            <h5>Tambah Alat Baru</h5>
+        </div>
+        <i class="fas fa-chevron-down alat-add-toggle-icon" id="addToggleIcon"></i>
+    </div>
+    <div class="alat-add-body" id="addBody">
+        <form method="POST" enctype="multipart/form-data" id="addForm">
+            <div class="alat-form-row">
+                <div class="alat-form-group">
+                    <label>Nama Alat <span class="req">*</span></label>
+                    <input type="text" name="nama_alat" class="alat-input" required placeholder="Contoh: Oscilloscope">
+                </div>
+                <div class="alat-form-group">
+                    <label>Kategori <span class="req">*</span></label>
+                    <select name="kategori" class="alat-select" required>
+                        <option value="">-- Pilih --</option>
+                        <option value="Elektronik">Elektronik</option>
+                        <option value="Mekanik">Mekanik</option>
+                        <option value="Optik">Optik</option>
+                        <option value="Kimia">Kimia</option>
+                        <option value="Fisika">Fisika</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div class="alat-form-group">
+                    <label>Jumlah Baik <span class="req">*</span></label>
+                    <input type="number" name="jumlah_baik" class="alat-input" min="0" required placeholder="0">
+                </div>
+                <div class="alat-form-group">
+                    <label>Jumlah Rusak <span class="req">*</span></label>
+                    <input type="number" name="jumlah_rusak" class="alat-input" min="0" required placeholder="0">
+                </div>
+                <div class="alat-form-group">
+                    <label>Gambar</label>
+                    <input type="file" name="gambar" class="alat-file-input" accept="image/*">
+                </div>
+                <div class="alat-form-group">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="alat-btn-save" id="btnAddSave">
+                        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        <span id="btnAddText">Simpan</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="alat-table-card alat-anim alat-d3">
+    <!-- Table Header -->
+    <div class="alat-table-header">
+        <h5 class="alat-table-title">
+            <i class="fas fa-list"></i>
+            Daftar Semua Alat
+        </h5>
+        <div class="alat-filter-wrap">
+            <span class="alat-filter-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                Filter Kategori:
+            </span>
+            <select id="filterKategori" class="alat-filter-select">
+                <option value="Semua">Tampilkan Semua</option>
+                <option value="Elektronik">Elektronik</option>
+                <option value="Mekanik">Mekanik</option>
+                <option value="Optik">Optik</option>
+                <option value="Kimia">Kimia</option>
+                <option value="Fisika">Fisika</option>
+                <option value="Lainnya">Lainnya</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive">
+        <table class="alat-table">
+            <thead>
+                <tr>
+                    <th width="5%">No</th>
+                    <th width="7%">Gambar</th>
+                    <th>Nama Alat</th>
+                    <th>Kategori</th>
+                    <th>Total</th>
+                    <th>Baik</th>
+                    <th>Rusak</th>
+                    <th>Tersedia</th>
+                    <th>Kondisi</th>
+                    <th width="10%">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="bodyTabelAlat">
+                {% for row in data_alat %}
+                <tr class="baris-alat">
+                    <td class="kolom-nomor">{{ loop.index }}</td>
+                    <td>
+                        {% if row[7] %}
+                        <div class="alat-img-wrap">
+                            <img src="{{ url_for('static', filename='uploads/' + row[7]) }}" alt="{{ row[1] }}">
+                        </div>
+                        {% else %}
+                        <span class="alat-img-placeholder">No img</span>
+                        {% endif %}
+                    </td>
+                    <td class="td-name">{{ row[1] }}</td>
+                    <td class="kolom-kategori">{{ row[2] }}</td>
+                    <td class="td-total">{{ row[3] }}</td>
+                    <td class="td-baik">{{ row[8] }}</td>
+                    <td class="td-rusak">{{ row[9] }}</td>
+                    <td class="td-tersedia">{{ row[4] }}</td>
+                    <td>
+                        {% if row[6] == 'Baik' %}
+                        <span class="alat-badge alat-badge-baik">Baik</span>
+                        {% elif row[6] == 'Tidak Baik' %}
+                        <span class="alat-badge alat-badge-tidak">Tidak Baik</span>
+                        {% else %}
+                        <span class="alat-badge alat-badge-sebagian">Sebagian Baik</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="alat-actions">
+                            <a href="/edit_alat/{{ row[0] }}" class="alat-btn-act alat-btn-edit" title="Edit">
+                                <i class="fas fa-pen"></i>
+                            </a>
+                            <a href="/hapus_alat/{{ row[0] }}" class="alat-btn-act alat-btn-delete" title="Hapus" onclick="return confirm('Hapus alat ini?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+
+                <tr id="barisKosong" style="display:none;">
+                    <td colspan="10">
+                        <div class="alat-empty">
+                            <i class="fas fa-search"></i>
+                            <span>Tidak ada data alat untuk kategori ini</span>
+                        </div>
+                    </td>
+                </tr>
+
+                {% if not data_alat %}
+                <tr>
+                    <td colspan="10">
+                        <div class="alat-empty">
+                            <i class="fas fa-inbox"></i>
+                            <span>Belum ada data alat</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="alat-stats">
+        <div class="alat-stat-mini">
+            Total Alat: <strong class="stat-blue" id="statTotal">{{ data_alat|length }}</strong>
+        </div>
+        <div class="alat-stat-mini">
+            Baik: <strong class="stat-green" id="statBaik">0</strong>
+        </div>
+        <div class="alat-stat-mini">
+            Rusak: <strong class="stat-red" id="statRusak">0</strong>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ── Toggle Add Form ──
+    function toggleAddForm() {
+        var body = document.getElementById('addBody');
+        var icon = document.getElementById('addToggleIcon');
+        body.classList.toggle('open');
+        icon.classList.toggle('rotated');
+    }
+
+    // ── Add Form Loading ──
+    var addForm = document.getElementById('addForm');
+    var btnAddSave = document.getElementById('btnAddSave');
+    var btnAddText = document.getElementById('btnAddText');
+    addForm.addEventListener('submit', function(e) {
+        var nama = addForm.querySelector('[name="nama_alat"]').value.trim();
+        var kategori = addForm.querySelector('[name="kategori"]').value;
+        if (!nama || !kategori) {
+            e.preventDefault();
+            return;
+        }
+        btnAddSave.disabled = true;
+        btnAddSave.style.opacity = '0.8';
+        btnAddText.textContent = 'Menyimpan...';
+    });
+
+    // ── Calculate Stats ──
+    function calcStats() {
+        var totalBaik = 0;
+        var totalRusak = 0;
+        document.querySelectorAll('.baris-alat').forEach(function(row) {
+            if (row.style.display !== 'none') {
+                var cells = row.querySelectorAll('td');
+                totalBaik += parseInt(cells[5].textContent) || 0;
+                totalRusak += parseInt(cells[6].textContent) || 0;
+            }
+        });
+        document.getElementById('statBaik').textContent = totalBaik;
+        document.getElementById('statRusak').textContent = totalRusak;
+
+        // Count visible rows
+        var visibleCount = 0;
+        document.querySelectorAll('.baris-alat').forEach(function(row) {
+            if (row.style.display !== 'none') visibleCount++;
+        });
+        document.getElementById('statTotal').textContent = visibleCount;
+    }
+    calcStats();
+
+    // ── Filter Kategori (Vanilla JS — no jQuery needed) ──
+    document.getElementById('filterKategori').addEventListener('change', function() {
+        var kategoriTerpilih = this.value.trim();
+        var adaData = false;
+        var nomorBaru = 1;
+
+        document.querySelectorAll('.baris-alat').forEach(function(row) {
+            var kategoriAlat = row.querySelector('.kolom-kategori').textContent.trim();
+
+            if (kategoriTerpilih === "Semua" || kategoriAlat === kategoriTerpilih) {
+                row.style.display = '';
+                row.querySelector('.kolom-nomor').textContent = nomorBaru;
+                nomorBaru++;
+                adaData = true;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        var barisKosong = document.getElementById('barisKosong');
+        if (!adaData && document.querySelectorAll('.baris-alat').length > 0) {
+            barisKosong.style.display = '';
+        } else {
+            barisKosong.style.display = 'none';
+        }
+
+        calcStats();
+    });
+
+    // ── Auto-open form on first visit if no data ──
+    {% if not data_alat %}
+    setTimeout(function() { toggleAddForm(); }, 600);
+    {% endif %}
+</script>
+{% endblock %}

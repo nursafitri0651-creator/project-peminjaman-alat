@@ -1,0 +1,656 @@
+{% extends 'base.html' %}
+
+{% block title %}Verifikasi Pengambilan - SIMILAB{% endblock %}
+{% block page_title %}Verifikasi Pengambilan Barang{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Back Link ── */
+    .va-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #64748b;
+        font-size: 0.84rem;
+        font-weight: 500;
+        text-decoration: none;
+        margin-bottom: 24px;
+        transition: all 0.25s ease;
+    }
+    .va-back:hover { color: #0d6efd; }
+    .va-back svg {
+        width: 18px; height: 18px; stroke: currentColor; fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+        transition: transform 0.25s ease;
+    }
+    .va-back:hover svg { transform: translateX(-3px); }
+
+    /* ── Page Header ── */
+    .va-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+    .va-header-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #f59e0b;
+        flex-shrink: 0;
+    }
+    .va-header-text h4 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 2px;
+    }
+    .va-header-text p {
+        font-size: 0.84rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    /* ── Cards ── */
+    .va-card {
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 8px 30px rgba(0,0,0,0.04);
+        border: 1px solid rgba(241,245,249,0.8);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+    .va-card-head {
+        padding: 20px 28px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .va-card-head-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    .va-card-head-icon.icon-blue { background: #eef4ff; color: #0d6efd; }
+    .va-card-head-icon.icon-amber { background: #fffbeb; color: #f59e0b; }
+    .va-card-head-icon.icon-green { background: #ecfdf5; color: #10b981; }
+    .va-card-head h6 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+    .va-card-body {
+        padding: 24px 28px;
+    }
+
+    /* ── Detail Table ── */
+    .va-detail {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .va-detail tr { transition: background 0.2s ease; }
+    .va-detail tr:hover { background: #f8faff; }
+    .va-detail td {
+        padding: 16px 0;
+        font-size: 0.88rem;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+    .va-detail tr:last-child td { border-bottom: none; }
+    .va-detail-label {
+        color: #94a3b8;
+        font-weight: 500;
+        width: 35%;
+        padding-right: 16px;
+    }
+    .va-detail-value {
+        color: #0f172a;
+        font-weight: 600;
+    }
+    .va-detail-value.primary {
+        color: #0d6efd;
+        font-weight: 700;
+        font-size: 0.95rem;
+    }
+    .va-detail-value .va-qty {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 7px;
+        background: #eef4ff;
+        color: #0d6efd;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-left: 8px;
+    }
+
+    /* ── Warning Alert ── */
+    .va-alert {
+        border: none;
+        border-radius: 14px;
+        padding: 16px 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        line-height: 1.6;
+        animation: vaSlideDown 0.4s ease;
+    }
+    @keyframes vaSlideDown {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .va-alert-warn {
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+    .va-alert-warn strong { color: #78350f; }
+    .va-alert-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: rgba(245,158,11,0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        color: #f59e0b;
+        font-size: 16px;
+    }
+
+    /* ── Upload Zone ── */
+    .va-upload-zone {
+        border: 2px dashed #e2e8f0;
+        border-radius: 18px;
+        padding: 40px 28px;
+        text-align: center;
+        background: #fafbfc;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        margin-bottom: 20px;
+    }
+    .va-upload-zone:hover,
+    .va-upload-zone.dragover {
+        border-color: #0d6efd;
+        background: #f0f4ff;
+    }
+    .va-upload-zone.has-image {
+        border-style: solid;
+        border-color: #e2e8f0;
+        padding: 20px;
+        background: #fff;
+    }
+    .va-upload-zone.has-image:hover {
+        border-color: #0d6efd;
+    }
+    .va-upload-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+    .va-upload-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #eef4ff, #dbeafe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: #0d6efd;
+    }
+    .va-upload-text {
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: #334155;
+        margin: 0;
+    }
+    .va-upload-sub {
+        font-size: 0.78rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+    .va-preview-img {
+        width: 100%;
+        max-height: 340px;
+        object-fit: contain;
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .va-upload-input {
+        position: absolute;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 24px);
+        max-width: 280px;
+        padding: 10px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.82rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #334155;
+        background: #fff;
+        outline: none;
+        transition: all 0.25s ease;
+        text-align: center;
+    }
+    .va-upload-input::file-selector-button {
+        padding: 6px 16px;
+        border-radius: 8px;
+        border: none;
+        background: linear-gradient(135deg, #0d6efd, #2563eb);
+        color: #fff;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-right: 10px;
+        transition: all 0.25s ease;
+    }
+    .va-upload-input::file-selector-button:hover {
+        box-shadow: 0 2px 10px rgba(13,110,253,0.3);
+    }
+    .va-upload-input:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+    }
+
+    /* ── Action Buttons ── */
+    .va-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .va-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 28px;
+        border-radius: 14px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        line-height: 1;
+    }
+    .va-btn svg {
+        width: 18px; height: 18px; stroke: currentColor; fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .va-btn-outline {
+        background: #fff;
+        color: #475569;
+        border: 2px solid #e2e8f0;
+    }
+    .va-btn-outline:hover {
+        border-color: #0d6efd;
+        color: #0d6efd;
+        background: #f8faff;
+        transform: translateY(-2px);
+    }
+    .va-btn-success {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+        box-shadow: 0 4px 16px rgba(16,185,129,0.3);
+    }
+    .va-btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 24px rgba(16,185,129,0.4);
+        color: #fff;
+    }
+
+    /* ── Step Indicator ── */
+    .va-steps {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        margin-bottom: 32px;
+    }
+    .va-step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 20px;
+    }
+    .va-step-num {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+    .va-step-num.done {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+    }
+    .va-step-num.active {
+        background: linear-gradient(135deg, #0d6efd, #2563eb);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(13,110,253,0.3);
+        animation: stepPulse 2s ease-in-out infinite;
+    }
+    @keyframes stepPulse {
+        0%, 100% { box-shadow: 0 2px 8px rgba(13,110,253,0.3); }
+        50% { box-shadow: 0 2px 16px rgba(13,110,253,0.5); }
+    }
+    .va-step-num.pending {
+        background: #f1f5f9;
+        color: #94a3b8;
+    }
+    .va-step-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .va-step-label.done { color: #10b981; }
+    .va-step-label.active { color: #0d6efd; }
+    .va-step-label.pending { color: #94a3b8; }
+    .va-step-line {
+        width: 40px;
+        height: 2px;
+        background: #e2e8f0;
+        margin: 0 4px;
+        border-radius: 2px;
+    }
+    .va-step-line.done { background: #10b981; }
+
+    /* ── Animations ── */
+    @keyframes vaFadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .va-anim { animation: vaFadeUp 0.5s ease forwards; }
+    .va-d1 { animation-delay: .05s; opacity: 0; }
+    .va-d2 { animation-delay: .12s; opacity: 0; }
+    .va-d3 { animation-delay: .2s; opacity: 0; }
+    .va-d4 { animation-delay: .28s; opacity: 0; }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 767px) {
+        .va-card-body { padding: 20px; }
+        .va-actions { flex-direction: column; }
+        .va-btn { width: 100%; justify-content: center; }
+        .va-step-label { display: none; }
+        .va-step-line { width: 24px; }
+        .va-upload-zone { padding: 28px 20px; }
+        .va-upload-input { max-width: 100%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Back Link -->
+<a href="/peminjaman" class="va-back va-anim va-d1">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Kembali ke Peminjaman
+</a>
+
+<!-- Header -->
+<div class="va-header va-anim va-d1">
+    <div class="va-header-icon">
+        <i class="fas fa-clipboard-check"></i>
+    </div>
+    <div class="va-header-text">
+        <h4>Verifikasi Pengambilan Barang</h4>
+        <p>Upload bukti foto untuk menyelesaikan peminjaman</p>
+    </div>
+</div>
+
+<!-- Step Indicator -->
+<div class="va-steps va-anim va-d2">
+    <div class="va-step">
+        <div class="va-step-num done">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="va-step-label done">Ajukan</span>
+    </div>
+    <div class="va-step-line done"></div>
+    <div class="va-step">
+        <div class="va-step-num done">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="va-step-label done">Disetujui</span>
+    </div>
+    <div class="va-step-line done"></div>
+    <div class="va-step">
+        <div class="va-step-num active">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+        <span class="va-step-label active">Verifikasi</span>
+    </div>
+    <div class="va-step-line"></div>
+    <div class="va-step">
+        <div class="va-step-num pending">4</div>
+        <span class="va-step-label pending">Selesai</span>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+
+        <!-- Detail Card -->
+        <div class="va-card va-anim va-d2">
+            <div class="va-card-head">
+                <span class="va-card-head-icon icon-blue">
+                    <i class="fas fa-file-lines"></i>
+                </span>
+                <h6>Detail Peminjaman</h6>
+            </div>
+            <div class="va-card-body">
+                <table class="va-detail">
+                    <tr>
+                        <td class="va-detail-label">No Struk</td>
+                        <td class="va-detail-value primary">{{ data[4] }}</td>
+                    </tr>
+                    <tr>
+                        <td class="va-detail-label">Peminjam</td>
+                        <td class="va-detail-value">{{ data[1] }}</td>
+                    </tr>
+                    <tr>
+                        <td class="va-detail-label">Nama Alat</td>
+                        <td class="va-detail-value">
+                            {{ data[2] }}
+                            <span class="va-qty">× {{ data[3] }}</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="va-card va-anim va-d3">
+            <div class="va-card-head">
+                <span class="va-card-head-icon icon-amber">
+                    <i class="fas fa-camera"></i>
+                </span>
+                <h6>Upload Bukti Pengambilan</h6>
+            </div>
+            <div class="va-card-body">
+
+                <!-- Warning -->
+                <div class="va-alert va-alert-warn">
+                    <div class="va-alert-icon">
+                        <i class="fas fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <strong>Wajib!</strong> Ambil foto barang yang baru diambil beserta identitas Anda (KTM/KTP) sebagai bukti bahwa barang sudah diterima dengan baik dan dalam kondisi sesuai.
+                    </div>
+                </div>
+
+                <!-- Upload Form -->
+                <form method="POST" enctype="multipart/form-data" id="formUpload">
+                    <div class="va-upload-zone" id="uploadZone">
+                        <div class="va-upload-placeholder" id="uploadPlaceholder">
+                            <div class="va-upload-icon">
+                                <i class="fas fa-cloud-arrow-up"></i>
+                            </div>
+                            <p class="va-upload-text">Klik atau seret foto ke sini</p>
+                            <p class="va-upload-sub">Format: JPG, PNG, JPEG — Maks. 5MB</p>
+                        </div>
+                        <img id="previewImg" src="" alt="Preview" class="va-preview-img" style="display:none;">
+                        <input type="file" name="foto_ambil" id="inputFoto" class="va-upload-input" accept="image/*" required>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="va-actions">
+                        <a href="/cetak_struk/{{ data[0] }}" class="va-btn va-btn-outline" target="_blank">
+                            <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                            Cetak Struk Dulu
+                        </a>
+                        <button type="submit" class="va-btn va-btn-success" id="btnSubmit">
+                            <svg viewBox="0 0 24 24" id="btnCheckIcon"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            <svg viewBox="0 0 24 24" id="btnSpinner" style="display:none; width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.5; animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                            <span id="btnText">Simpan & Selesai</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ── Elements ──
+    var inputFoto = document.getElementById('inputFoto');
+    var previewImg = document.getElementById('previewImg');
+    var uploadPlaceholder = document.getElementById('uploadPlaceholder');
+    var uploadZone = document.getElementById('uploadZone');
+    var form = document.getElementById('formUpload');
+
+    // ── File Input Change (Preview) ──
+    inputFoto.addEventListener('change', function(e) {
+        var file = e.target.files[0];
+        if (file) {
+            // Validate file size (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                showInlineError('Ukuran file terlalu besar! Maksimal 5MB.');
+                this.value = '';
+                return;
+            }
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                showInlineError('Format file tidak didukung! Gunakan JPG, PNG, atau JPEG.');
+                this.value = '';
+                return;
+            }
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                previewImg.style.display = 'block';
+                uploadPlaceholder.style.display = 'none';
+                uploadZone.classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // ── Drag & Drop ──
+    uploadZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('dragover');
+    });
+    uploadZone.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+    });
+    uploadZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.classList.remove('dragover');
+        var files = e.dataTransfer.files;
+        if (files.length > 0) {
+            inputFoto.files = files;
+            inputFoto.dispatchEvent(new Event('change'));
+        }
+    });
+
+    // ── Click zone to open file picker ──
+    uploadZone.addEventListener('click', function(e) {
+        if (e.target === inputFoto || e.target.closest('.va-upload-input')) return;
+        inputFoto.click();
+    });
+
+    // ── Inline Error ──
+    function showInlineError(msg) {
+        var existing = document.querySelector('.va-upload-error');
+        if (existing) existing.remove();
+
+        var err = document.createElement('div');
+        err.className = 'va-upload-error';
+        err.style.cssText = 'background:#fef2f2; color:#991b1b; border:1px solid #fecaca; border-radius:12px; padding:12px 16px; font-size:0.82rem; font-weight:500; margin-bottom:16px; display:flex; align-items:center; gap:10px; animation:vaSlideDown 0.4s ease;';
+        err.innerHTML = '<span style="width:28px;height:28px;border-radius:8px;background:rgba(239,68,68,0.12);display:flex;align-items:center;justify-content:center;color:#ef4444;flex-shrink:0;"><i class="fas fa-exclamation-circle"></i></span>' + msg;
+        uploadZone.parentNode.insertBefore(err, uploadZone);
+
+        setTimeout(function() {
+            if (err.parentNode) {
+                err.style.opacity = '0';
+                err.style.transition = 'opacity 0.3s ease';
+                setTimeout(function() { err.remove(); }, 300);
+            }
+        }, 4000);
+    }
+
+    // ── Form Submit Loading ──
+    form.addEventListener('submit', function(e) {
+        if (!inputFoto.files || !inputFoto.files[0]) {
+            e.preventDefault();
+            showInlineError('Silakan pilih foto bukti pengambilan terlebih dahulu.');
+            return;
+        }
+
+        var btn = document.getElementById('btnSubmit');
+        var text = document.getElementById('btnText');
+        var checkIcon = document.getElementById('btnCheckIcon');
+        var spinner = document.getElementById('btnSpinner');
+
+        btn.disabled = true;
+        btn.style.opacity = '0.8';
+        text.textContent = 'Menyimpan...';
+        checkIcon.style.display = 'none';
+        spinner.style.display = 'inline-block';
+    });
+</script>
+{% endblock %}

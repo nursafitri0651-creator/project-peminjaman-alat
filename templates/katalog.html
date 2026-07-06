@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Katalog Alat - Sistem Peminjaman{% endblock %}
+{% block page_title %}Katalog Alat Laboratorium{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="content-header">
+        <div class="container-fluid">
+            <h3 class="mb-3"><i class="fas fa-book-open me-2"></i>Katalog Alat Laboratorium</h3>
+            <p class="text-muted">Berikut adalah daftar alat yang tersedia di laboratorium. Silakan ajukan peminjaman di menu <strong>Peminjaman Alat</strong>.</p>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="container-fluid">
+            <!-- Filter Kategori -->
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <label class="form-label fw-bold me-2">Filter Kategori:</label>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="filterKategori" class="form-select" onchange="filterAlat()">
+                                <option value="Semua">Semua Kategori</option>
+                                {% for k in daftar_kategori %}
+                                <option value="{{ k }}">{{ k }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Katalog -->
+            <div class="row g-4" id="gridAlat">
+                {% for a in data_alat %}
+                <div class="col-lg-3 col-md-4 col-sm-6 kategori-item" data-kategori="{{ a[2] }}">
+                    <div class="card h-100 shadow-sm" style="border-radius: 12px; overflow: hidden; transition: transform 0.2s;">
+                        <!-- Gambar Alat -->
+                        <div style="height: 180px; background-color: #f8f9fa; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #eee;">
+                            {% if a[3] %}
+                            <img src="{{ url_for('static', filename='uploads/' + a[3]) }}" 
+                                 style="max-height: 100%; max-width: 100%; object-fit: contain; padding: 10px;" 
+                                 alt="{{ a[1] }}">
+                            {% else %}
+                            <i class="fas fa-tools fa-3x text-secondary"></i>
+                            {% endif %}
+                        </div>
+                        <!-- Info Alat -->
+                        <div class="card-body p-3 text-center">
+                            <h6 class="fw-bold mb-2" style="font-size: 14px; color: #333;">{{ a[1] }}</h6>
+                            <span class="badge bg-secondary mb-2">{{ a[2] if a[2] else 'Umum' }}</span>
+                            <div class="mt-2">
+                                {% if a[4] == 'Tersedia' %}
+                                    <span class="badge bg-success px-3 py-2" style="font-size: 12px;"><i class="fas fa-check-circle me-1"></i>{{ a[4] }}</span>
+                                {% else %}
+                                    <span class="badge bg-danger px-3 py-2" style="font-size: 12px;"><i class="fas fa-times-circle me-1"></i>{{ a[4] }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12 text-center text-muted py-5">
+                    <i class="fas fa-box-open fa-3x d-block mb-3"></i>
+                    Belum ada data alat
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script Filter -->
+<script>
+function filterAlat() {
+    var kategori = document.getElementById('filterKategori').value;
+    var items = document.getElementsByClassName('kategori-item');
+    
+    for (var i = 0; i < items.length; i++) {
+        if (kategori === 'Semua' || items[i].getAttribute('data-kategori') === kategori) {
+            items[i].style.display = 'block';
+        } else {
+            items[i].style.display = 'none';
+        }
+    }
+}
+</script>
+
+<style>
+    .card.h-100:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
+</style>
+{% endblock %}

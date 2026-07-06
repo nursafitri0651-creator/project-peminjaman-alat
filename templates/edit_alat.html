@@ -1,0 +1,479 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    .edit-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+    .edit-header-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #f59e0b;
+        flex-shrink: 0;
+    }
+    .edit-header-text h4 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 2px;
+    }
+    .edit-header-text p {
+        font-size: 0.84rem;
+        color: #94a3b8;
+        margin: 0;
+    }
+    .edit-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #64748b;
+        font-size: 0.84rem;
+        font-weight: 500;
+        text-decoration: none;
+        margin-bottom: 20px;
+        transition: all 0.25s ease;
+    }
+    .edit-back:hover { color: #0d6efd; }
+    .edit-back svg {
+        width: 18px; height: 18px; stroke: currentColor; fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+        transition: transform 0.25s ease;
+    }
+    .edit-back:hover svg { transform: translateX(-3px); }
+
+    .edit-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 8px 30px rgba(0,0,0,0.04);
+        border: 1px solid rgba(241,245,249,0.8);
+        max-width: 820px;
+        margin: 0 auto;
+        overflow: hidden;
+    }
+    .edit-card-banner {
+        background: linear-gradient(135deg, #0d6efd 0%, #2563eb 50%, #1d4ed8 100%);
+        padding: 28px 36px;
+        position: relative;
+        overflow: hidden;
+    }
+    .edit-card-banner::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 280px;
+        height: 280px;
+        background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    .edit-card-banner h5 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .edit-card-banner h5 i {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: rgba(255,255,255,0.18);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+    .edit-card-banner p {
+        font-size: 0.82rem;
+        color: rgba(255,255,255,0.75);
+        margin: 6px 0 0 42px;
+        position: relative;
+        z-index: 1;
+    }
+    .edit-card-body {
+        padding: 32px 36px;
+    }
+
+    .edit-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+    }
+    .edit-form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    .edit-form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .edit-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.1px;
+    }
+    .edit-label .required {
+        color: #ef4444;
+        font-size: 0.7rem;
+    }
+
+    .edit-input,
+    .edit-select {
+        width: 100%;
+        padding: 13px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #0f172a;
+        background-color: #f8fafc;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+    .edit-input::placeholder { color: #b0bec5; }
+    .edit-input:focus,
+    .edit-select:focus {
+        border-color: #0d6efd;
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(13,110,253,0.1);
+    }
+    .edit-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        padding-right: 40px;
+        cursor: pointer;
+    }
+
+    .edit-file-wrapper {
+        position: relative;
+    }
+    .edit-file-input {
+        width: 100%;
+        padding: 13px 16px;
+        border: 2px dashed #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #64748b;
+        background-color: #f8fafc;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        outline: none;
+    }
+    .edit-file-input::file-selector-button {
+        padding: 7px 16px;
+        border-radius: 8px;
+        border: none;
+        background: linear-gradient(135deg, #0d6efd, #2563eb);
+        color: #fff;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-right: 12px;
+        transition: all 0.25s ease;
+    }
+    .edit-file-input::file-selector-button:hover {
+        box-shadow: 0 2px 10px rgba(13,110,253,0.3);
+    }
+    .edit-file-input:focus {
+        border-color: #0d6efd;
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(13,110,253,0.1);
+        border-style: dashed;
+    }
+    .edit-file-hint {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        padding: 10px 14px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 10px;
+        font-size: 0.78rem;
+        color: #166534;
+    }
+    .edit-file-hint i {
+        font-size: 14px;
+        color: #10b981;
+    }
+    .edit-file-hint .filename {
+        font-weight: 600;
+    }
+
+    .edit-divider {
+        grid-column: 1 / -1;
+        height: 1px;
+        background: #f1f5f9;
+        margin: 6px 0;
+    }
+
+    .edit-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 8px;
+    }
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 32px;
+        background: linear-gradient(135deg, #0d6efd 0%, #2563eb 100%);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 16px rgba(13,110,253,0.3);
+    }
+    .btn-save:hover {
+        background: linear-gradient(135deg, #0b5ed7 0%, #1d4ed8 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 24px rgba(13,110,253,0.4);
+    }
+    .btn-save:active { transform: translateY(0); }
+    .btn-save svg {
+        width: 18px; height: 18px; stroke: currentColor; fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 28px;
+        background: #fff;
+        color: #475569;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    .btn-cancel:hover {
+        border-color: #0d6efd;
+        color: #0d6efd;
+        background: #f8faff;
+        transform: translateY(-2px);
+    }
+    .btn-cancel svg {
+        width: 16px; height: 16px; stroke: currentColor; fill: none;
+        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* Number input hide arrows */
+    .edit-input[type="number"]::-webkit-inner-spin-button,
+    .edit-input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    .edit-input[type="number"] { -moz-appearance: textfield; }
+
+    @keyframes editFadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .edit-anim { animation: editFadeUp 0.5s ease forwards; }
+    .edit-d1 { animation-delay: .05s; opacity: 0; }
+    .edit-d2 { animation-delay: .12s; opacity: 0; }
+    .edit-d3 { animation-delay: .2s; opacity: 0; }
+
+    @media (max-width: 767px) {
+        .edit-form-grid { grid-template-columns: 1fr; }
+        .edit-card-body { padding: 24px 20px; }
+        .edit-card-banner { padding: 22px 20px; }
+        .edit-card-banner p { margin-left: 0; margin-top: 8px; }
+        .edit-actions { flex-direction: column; }
+        .btn-save, .btn-cancel { width: 100%; justify-content: center; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<a href="/alat" class="edit-back edit-anim edit-d1">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Kembali ke Kelola Alat
+</a>
+
+<div class="edit-header edit-anim edit-d1">
+    <div class="edit-header-icon">
+        <i class="fas fa-pen-to-square"></i>
+    </div>
+    <div class="edit-header-text">
+        <h4>Edit Data Alat</h4>
+        <p>Perbarui informasi alat laboratorium yang sudah terdaftar</p>
+    </div>
+</div>
+
+<div class="edit-card edit-anim edit-d2">
+    <!-- Banner -->
+    <div class="edit-card-banner">
+        <h5>
+            <i class="fas fa-wrench"></i>
+            Form Edit Alat
+        </h5>
+        <p>Pastikan data yang diubah sudah benar sebelum menyimpan</p>
+    </div>
+
+    <!-- Form -->
+    <div class="edit-card-body">
+        <form method="POST" enctype="multipart/form-data" id="editForm">
+            <div class="edit-form-grid">
+
+                <!-- Nama Alat -->
+                <div class="edit-form-group">
+                    <label class="edit-label">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        Nama Alat
+                        <span class="required">*</span>
+                    </label>
+                    <input type="text" name="nama_alat" class="edit-input" value="{{ alat[1] }}" placeholder="Masukkan nama alat" required>
+                </div>
+
+                <!-- Kategori -->
+                <div class="edit-form-group">
+                    <label class="edit-label">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                        Kategori
+                        <span class="required">*</span>
+                    </label>
+                    <select name="kategori" class="edit-select" required>
+                        <option value="" disabled>Pilih kategori alat</option>
+                        <option value="Elektronik" {% if alat[2]=='Elektronik' %}selected{% endif %}>Elektronik</option>
+                        <option value="Mekanik" {% if alat[2]=='Mekanik' %}selected{% endif %}>Mekanik</option>
+                        <option value="Optik" {% if alat[2]=='Optik' %}selected{% endif %}>Optik</option>
+                        <option value="Kimia" {% if alat[2]=='Kimia' %}selected{% endif %}>Kimia</option>
+                        <option value="Fisika" {% if alat[2]=='Fisika' %}selected{% endif %}>Fisika</option>
+                        <option value="Lainnya" {% if alat[2]=='Lainnya' %}selected{% endif %}>Lainnya</option>
+                    </select>
+                </div>
+
+                <div class="edit-divider"></div>
+
+                <!-- Jumlah Baik -->
+                <div class="edit-form-group">
+                    <label class="edit-label">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Jumlah Baik
+                        <span class="required">*</span>
+                    </label>
+                    <input type="number" name="jumlah_baik" class="edit-input" min="0" value="{{ alat[8] }}" placeholder="0" required>
+                </div>
+
+                <!-- Jumlah Rusak -->
+                <div class="edit-form-group">
+                    <label class="edit-label">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                        Jumlah Rusak
+                        <span class="required">*</span>
+                    </label>
+                    <input type="number" name="jumlah_rusak" class="edit-input" min="0" value="{{ alat[9] }}" placeholder="0" required>
+                </div>
+
+                <div class="edit-divider"></div>
+
+                <!-- Gambar -->
+                <div class="edit-form-group full-width">
+                    <label class="edit-label">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        Gambar Baru
+                        <span style="font-size:0.7rem; color:#94a3b8; font-weight:400; text-transform:none; letter-spacing:0;">(opsional)</span>
+                    </label>
+                    <input type="file" name="gambar" class="edit-file-input" accept="image/*">
+                    {% if alat[7] %}
+                    <div class="edit-file-hint">
+                        <i class="fas fa-image"></i>
+                        <span>Gambar saat ini: <span class="filename">{{ alat[7] }}</span></span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Actions -->
+                <div class="edit-actions">
+                    <button type="submit" class="btn-save" id="btnSave">
+                        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        <span id="btnSaveText">Simpan Perubahan</span>
+                        <svg id="btnSaveSpinner" viewBox="0 0 24 24" style="display:none; width:18px; height:18px; animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>
+                    </button>
+                    <a href="/alat" class="btn-cancel">
+                        <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                        Batal
+                    </a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<style>
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+</style>
+<script>
+    const form = document.getElementById('editForm');
+    const btnSave = document.getElementById('btnSave');
+    const btnSaveText = document.getElementById('btnSaveText');
+    const btnSaveSpinner = document.getElementById('btnSaveSpinner');
+
+    form.addEventListener('submit', function(e) {
+        // Validasi sederhana
+        const nama = form.querySelector('[name="nama_alat"]').value.trim();
+        if (!nama) {
+            e.preventDefault();
+            return;
+        }
+
+        // Tampilkan loading
+        btnSave.disabled = true;
+        btnSave.style.opacity = '0.8';
+        btnSaveText.textContent = 'Menyimpan...';
+        btnSaveSpinner.style.display = 'inline-block';
+    });
+
+    // Highlight input saat focus
+    document.querySelectorAll('.edit-input, .edit-select').forEach(el => {
+        el.addEventListener('focus', function() {
+            this.parentElement.querySelector('.edit-label').style.color = '#0d6efd';
+        });
+        el.addEventListener('blur', function() {
+            this.parentElement.querySelector('.edit-label').style.color = '#334155';
+        });
+    });
+</script>
+{% endblock %}
